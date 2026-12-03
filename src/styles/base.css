@@ -1,0 +1,11 @@
+/* Base independiente de AQUA-T; los componentes usan alma.css y alma-admin.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 0; }
+body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #363a32; background: #f9f6ef; line-height: 1.5; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+img { max-width: 100%; }
+a { color: #67538e; }
+h1, h2, h3, h4, p { margin-top: 0; }
+:focus-visible { outline: 3px solid #67538e; outline-offset: 3px; }

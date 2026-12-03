@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+import '../styles/alma.css'
+
+export default function Footer() {
+  return (
+    <footer className="aa-footer">
+      <div className="aa-wrap aa-footer-grid">
+        <div><Link className="aa-brand" to="/"><span className="aa-brand-name">alma<span> animal</span></span></Link><p>Preparados florales para animales.</p></div>
+        <div><h2>Explorar</h2><Link to="/productos">Tienda</Link><Link to="/nosotros">Sobre Alma Animal</Link><Link to="/#preguntas">Preguntas frecuentes</Link><Link to="/blogs">Información útil</Link></div>
+        <div><h2>Tu cuenta</h2><Link to="/mi-cuenta">Mi cuenta</Link><Link to="/carrito">Carrito</Link><Link to="/contacto">Contacto</Link></div>
+      </div>
+      <div className="aa-wrap aa-footer-bottom">© {new Date().getFullYear()} Alma Animal</div>
+    </footer>
+  )
+}

@@ -1,0 +1,26 @@
+import {act} from 'react'
+import {createRoot} from 'react-dom/client'
+import {MemoryRouter, Routes, Route} from 'react-router-dom'
+import ProductoCard from '../../components/ProductoCard'
+import Contacto from '../../pages/Contacto'
+import RutaProtegida from '../../components/RutaProtegida'
+import {vaciarCarrito} from '../../services/carritoService'
+import {blogs} from '../../data/blogs'
+globalThis.IS_REACT_ACT_ENVIRONMENT=true
+const producto={id:'demo',nombre:'Preparado demo',descripcion:'Descripción de prueba',categoria:'Preparados florales',contenidoMl:30,precio:12990,stock:2,activo:true}
+function guardarRol(rol){const token=`${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`;sessionStorage.setItem('almaAnimal_sesion',JSON.stringify({id:1,tipoUsuario:rol,token}))}
+describe('Vistas de Alma Animal',()=>{
+ let contenedor,root
+ beforeEach(()=>{vaciarCarrito();sessionStorage.removeItem('almaAnimal_sesion');contenedor=document.createElement('div');document.body.appendChild(contenedor);root=createRoot(contenedor)})
+ afterEach(()=>{act(()=>root.unmount());contenedor.remove();sessionStorage.removeItem('almaAnimal_sesion');vaciarCarrito()})
+ function render(vista,ruta='/'){act(()=>root.render(<MemoryRouter initialEntries={[ruta]}>{vista}</MemoryRouter>))}
+ it('muestra los datos del preparado recibido por props',()=>{render(<ProductoCard producto={producto}/>);expect(contenedor.textContent).toContain('Preparado demo');expect(contenedor.textContent).toContain('30 ml')})
+ it('bloquea compra sin stock',()=>{render(<ProductoCard producto={{...producto,stock:0}} onAgregar={()=>{}}/>);expect(contenedor.querySelector('button').disabled).toBeTrue()})
+ it('ejecuta la acción de añadir al carrito',()=>{const agregar=jasmine.createSpy('agregar');render(<ProductoCard producto={producto} onAgregar={agregar}/>);act(()=>contenedor.querySelector('button').click());expect(agregar).toHaveBeenCalledWith(producto)})
+ it('muestra los errores al validar el contacto vacío',()=>{render(<Contacto/>);act(()=>contenedor.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));expect(contenedor.textContent).toContain('Ingresa tu nombre.')})
+ it('conserva dos artículos con detalles',()=>{expect(blogs.length).toBe(2);expect(blogs.every(b=>b.slug&&b.secciones.length>0)).toBeTrue()})
+ function rutas(){return <Routes><Route path="/admin" element={<RutaProtegida rolesPermitidos={['Administrador']}><p>Panel permitido</p></RutaProtegida>}/><Route path="/login" element={<p>Inicio de sesión requerido</p>}/><Route path="/" element={<p>Acceso restringido</p>}/></Routes>}
+ it('redirige a un visitante sin sesión',()=>{render(rutas(),'/admin');expect(contenedor.textContent).toContain('Inicio de sesión requerido')})
+ it('redirige al cliente fuera del panel',()=>{guardarRol('Cliente');render(rutas(),'/admin');expect(contenedor.textContent).toContain('Acceso restringido')})
+ it('permite administrador en el panel',()=>{guardarRol('Administrador');render(rutas(),'/admin');expect(contenedor.textContent).toContain('Panel permitido')})
+})

@@ -1,0 +1,22 @@
+import { solicitarApi } from '../../services/apiService'
+import { crearPedido } from '../../services/pedidosService'
+import { actualizarTarifa } from '../../services/enviosService'
+import { crearDescuento } from '../../services/descuentosService'
+import { obtenerProductos, obtenerProductosAdministrativos } from '../../services/productosService'
+import { registrarCliente } from '../../services/registroService'
+function token(){return `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`}
+function sesion(){sessionStorage.setItem('almaAnimal_sesion',JSON.stringify({id:1,tipoUsuario:'Cliente',token:token()}))}
+function respuesta(datos,status=200){return Promise.resolve({status,ok:status>=200&&status<300,json:async()=>datos})}
+describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
+ beforeEach(()=>{sessionStorage.removeItem('almaAnimal_sesion');spyOn(window,'fetch')});afterEach(()=>sessionStorage.removeItem('almaAnimal_sesion'))
+ it('consulta productos sin token',async()=>{fetch.and.returnValue(respuesta([]));await obtenerProductos();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/productos');expect(op.headers.Authorization).toBeUndefined()})
+ it('consulta administrativa con Bearer',async()=>{sesion();fetch.and.returnValue(respuesta([]));await obtenerProductosAdministrativos();expect(fetch.calls.mostRecent().args[1].headers.Authorization).toMatch(/^Bearer /)})
+ it('rechaza solicitud protegida sin sesión',async()=>{await expectAsync(solicitarApi('/boletas',{autenticada:true})).toBeRejected();expect(fetch).not.toHaveBeenCalled()})
+ it('propaga 403',async()=>{fetch.and.returnValue(respuesta({error:'Sin permisos'},403));await expectAsync(solicitarApi('/productos')).toBeRejectedWithError('Sin permisos')})
+ it('acepta respuesta 204',async()=>{fetch.and.returnValue(respuesta(null,204));expect(await solicitarApi('/productos/demo',{method:'DELETE'})).toBeNull()})
+ it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();fetch.and.returnValue(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
+ it('no activa tarifa sin costo',()=>{expect(()=>actualizarTarifa('metropolitana',{costo:'',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
+ it('rechaza tarifa decimal',()=>expect(()=>actualizarTarifa('metropolitana',{costo:3.5,activo:true})).toThrow())
+ it('normaliza el cupón',async()=>{sesion();fetch.and.returnValue(respuesta({id:1},201));await crearDescuento({codigo:' demo10 ',porcentaje:10,activo:true});expect(JSON.parse(fetch.calls.mostRecent().args[1].body).codigo).toBe('DEMO10')})
+ it('registro no envía rol ni confirmación',async()=>{fetch.and.returnValue(respuesta({id:1},201));await registrarCliente({run:'12.345.678-5',nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba',confirmarContrasena:'demo-solo-prueba',tipoUsuario:'Administrador'});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.run).toBe('123456785');expect(body.tipoUsuario).toBeUndefined();expect(body.confirmarContrasena).toBeUndefined()})
+})

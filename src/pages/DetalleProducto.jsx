@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import { obtenerProductoPorId } from '../services/productosService'
+import { agregarAlCarrito, obtenerCarrito, formatearCLP } from '../services/carritoService'
+import '../styles/alma.css'
+
+function Ficha({ producto }) {
+  const [imagenFallida, setImagenFallida] = useState(false)
+  const [mensaje, setMensaje] = useState('')
+  const imagen = typeof producto.imagen === 'string' && producto.imagen.trim() && !/\/assetsimg\//i.test(producto.imagen) && !imagenFallida
+  const disponible = Number(producto.stock) > 0 && producto.activo !== false
+  function agregar() {
+    const cantidad = Number(obtenerCarrito().find(p => p.id === producto.id)?.cantidad ?? 0)
+    if (!disponible || cantidad >= Math.min(20, producto.stock)) {
+      setMensaje('Ya tienes la cantidad máxima disponible para este producto en el carrito.')
+      return
+    }
+    agregarAlCarrito(producto)
+    setMensaje('Producto añadido al carrito.')
+  }
+  const campos = [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
+  return <>
+    <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/productos">Tienda</Link><span aria-hidden="true">/</span><span aria-current="page">{producto.nombre}</span></nav>
+    <div className="aa-detail-grid">
+      <div className="aa-detail-media">{imagen ? <img src={producto.imagen} alt={producto.nombre} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>
+      <div className="aa-detail-copy"><span className="aa-eyebrow">{producto.categoria}{producto.contenidoMl > 0 ? ` · ${producto.contenidoMl} ml` : ''}</span><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
+        <div className="aa-price aa-detail-price"><strong>{formatearCLP(producto.precio)}</strong>{producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}</div>
+        <p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>
+        <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-primary" disabled={!disponible} onClick={agregar}>{disponible ? 'Añadir al carrito' : 'Sin stock'}</button><Link to="/carrito" className="aa-btn aa-btn-outline">Ver carrito</Link></div>
+        <p className="aa-detail-feedback" role="status">{mensaje}</p><p className="aa-hero-note">Tienda en desarrollo. Los pagos reales aún no están habilitados.</p>
+      </div>
+    </div>
+    <section className="aa-detail-info" aria-label="Información del preparado"><h2>Conoce el preparado</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div><p className="aa-message">Los preparados florales no sustituyen el diagnóstico ni el tratamiento veterinario. Consulta a un profesional ante dudas sobre la salud de tu animal.</p></section>
+    <Link className="aa-text-link" to="/productos">← Volver a la tienda</Link>
+  </>
+}
+
+export default function DetalleProducto() {
+  const { id } = useParams()
+  const [resultado, setResultado] = useState({ id: null, producto: null, error: '' })
+  const [intento, setIntento] = useState(0)
+  useEffect(() => {
+    let vigente = true
+    window.scrollTo(0,0)
+    obtenerProductoPorId(id).then(producto => { if (vigente) setResultado({id,producto,error:''}) }).catch(e => { if (vigente) setResultado({id,producto:null,error:e.message || 'No se pudo obtener el producto.'}) })
+    return () => { vigente = false }
+  }, [id,intento])
+  return <div className="aa-home aa-detalle"><Navbar/><main className="aa-wrap aa-section">
+    {resultado.id !== id ? <p role="status">Cargando producto…</p> : resultado.error ? <div className="aa-message" role="alert"><h1>Producto no disponible</h1><p>{resultado.error}</p><div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-outline" onClick={() => {setResultado({id:null,producto:null,error:''});setIntento(n=>n+1)}}>Reintentar</button><Link to="/productos" className="aa-btn aa-btn-primary">Volver a la tienda</Link></div></div> : <Ficha key={id} producto={resultado.producto}/>}
+  </main><Footer/></div>
+}
