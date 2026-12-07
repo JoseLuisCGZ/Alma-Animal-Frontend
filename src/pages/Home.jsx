@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import ProductoCard from '../components/ProductoCard'
+import LogoAlma from '../components/LogoAlma'
 import { obtenerProductos } from '../services/productosService'
 import { agregarAlCarrito } from '../services/carritoService'
 
@@ -40,7 +41,10 @@ export default function Home() {
         <section className="aa-hero">
           <div className="aa-wrap aa-hero-grid">
             <div className="aa-hero-copy">
-              <span className="aa-eyebrow">Cuidado animal · Alma Animal</span>
+              <div className="aa-hero-brand">
+                <LogoAlma className="aa-logo-hero" size={144} />
+                <span className="aa-eyebrow">Cuidado animal · Alma Animal</span>
+              </div>
               <h1>Bienestar inspirado<br className="aa-desktop-break"/> en la naturaleza.</h1>
               <p>Conoce nuestros preparados florales y encuentra información para elegir con tranquilidad.</p>
               <div className="aa-hero-actions"><Link className="aa-btn aa-btn-primary" to="/productos">Explorar tienda</Link><Link className="aa-btn aa-btn-outline" to="/nosotros">Conoce Alma Animal</Link></div>

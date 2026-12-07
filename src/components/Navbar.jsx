@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { contarProductosCarrito } from '../services/carritoService'
 import { obtenerSesion, cerrarSesion } from '../services/sesionService'
+import LogoAlma from './LogoAlma'
 import '../styles/alma.css'
 
 function Navbar() {
@@ -43,9 +44,12 @@ function Navbar() {
     <header className="aa-header">
       <div className="aa-topline">Preparados florales para animales</div>
       <nav className="aa-nav aa-wrap" aria-label="Navegación principal" onKeyDown={e => { if (e.key === 'Escape') cerrar() }}>
-        <Link className="aa-brand" to="/" onClick={cerrar}>
-          <span className="aa-brand-name">alma<span> animal</span></span>
-          <span className="aa-brand-tag">Cuidado y naturaleza</span>
+        <Link className="aa-brand aa-brand--logo" to="/" onClick={cerrar}>
+          <LogoAlma className="aa-logo-nav" size={64} />
+          <span className="aa-brand-text">
+            <span className="aa-brand-name">alma<span> animal</span></span>
+            <span className="aa-brand-tag">Cuidado y naturaleza</span>
+          </span>
         </Link>
         <button type="button" className="aa-menu-toggle" aria-expanded={abierto} aria-controls="aa-menu" onClick={() => setAbierto(v => !v)}>{abierto ? 'Cerrar' : 'Menú'}</button>
         <div id="aa-menu" className={`aa-menu ${abierto ? 'aa-menu-open' : ''}`}>

@@ -265,3 +265,58 @@
 .aa-contact-layout{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);gap:24px;align-items:start;margin-top:30px}
 .aa-contact-form label{display:block;font-weight:600;margin:16px 0 7px}.aa-contact-form input,.aa-contact-form textarea{width:100%;font:inherit}.aa-contact-form textarea{resize:vertical;min-height:130px}.aa-contact-form small{display:block;text-align:right;color:var(--aa-muted);margin-top:6px}.aa-contact-form .aa-contact-error{color:#8f2c32;font-size:.85rem;margin:5px 0 0}.aa-contact-form [aria-invalid=true]{border-color:#8f2c32}.aa-contact-form .aa-hero-actions{margin-bottom:12px}
 @media(max-width:780px){.aa-info-split,.aa-info-grid,.aa-editorial-grid,.aa-contact-layout{grid-template-columns:1fr}.aa-info-hero .aa-about-photo{max-width:560px}.aa-contact-layout{gap:18px}.aa-contact-form{padding:20px}.aa-article-figure img{aspect-ratio:4/3}}
+
+/* Identidad gráfica oficial: emblema circular con fondo transparente. */
+.aa-brand.aa-brand--logo {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.aa-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.aa-logo {
+  display: block;
+  flex: 0 0 auto;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.aa-logo-nav { width: 64px; }
+.aa-logo-footer { width: 76px; }
+.aa-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+.aa-logo-hero { width: clamp(108px, 13vw, 144px); }
+.aa-admin-sidebar .aa-brand.aa-admin-brand {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.aa-logo-admin { width: 80px; }
+@media (max-width: 850px) {
+  .aa-logo-nav { width: 52px; }
+  .aa-hero-brand { gap: 12px; }
+}
+@media (max-width: 760px) {
+  .aa-admin-sidebar .aa-brand.aa-admin-brand {
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+  }
+  .aa-logo-admin { width: 56px; }
+}
+@media (max-width: 480px) {
+  .aa-nav .aa-brand.aa-brand--logo { flex: 1 0 100%; }
+  .aa-nav .aa-account { margin-left: 0; }
+  .aa-logo-nav { width: 48px; }
+  .aa-logo-footer { width: 64px; }
+  .aa-hero-brand { gap: 10px; }
+  .aa-logo-hero { width: 104px; }
+}
