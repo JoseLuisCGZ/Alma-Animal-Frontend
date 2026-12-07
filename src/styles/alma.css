@@ -320,3 +320,36 @@
   .aa-hero-brand { gap: 10px; }
   .aa-logo-hero { width: 104px; }
 }
+
+
+/* Cabecera persistente. Mantener el espacio natural del encabezado. */
+.aa-header { position: sticky; top: 0; z-index: 30; box-shadow: 0 3px 12px #363a3210; }
+html { scroll-padding-top: var(--aa-header-height, 0px); }
+.aa-cart-summary { top: calc(var(--aa-header-height, 190px) + 16px); }
+.aa-account .aa-register-link { color: var(--aa-primary); border: 1px solid var(--aa-line); border-radius: 6px; padding: 8px 12px; white-space: nowrap; }
+@media (max-width: 850px) {
+  .aa-header .aa-menu-open { max-height: min(46dvh, 320px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 480px) {
+  .aa-header .aa-nav { padding-block: 8px; }
+  .aa-header .aa-nav .aa-brand.aa-brand--logo { flex: 1 0 100%; }
+  .aa-header .aa-topline { padding-block: 4px; }
+}
+
+/* Acceso con Google: botón oficial y formulario de datos faltantes. */
+.aa-google-access { display: grid; gap: 12px; margin-block: 20px; padding-block-start: 16px; border-top: 1px solid var(--aa-line); }
+.aa-google-access > p { margin: 0; color: var(--aa-muted); font-size: .88rem; }
+.aa-google-button { display: flex; justify-content: center; min-width: 0; max-width: 100%; }
+.aa-google-access .aa-form { margin: 0; }
+
+/* Registro: un método visible a la vez. */
+.aa-register-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0; }
+.aa-register-methods button { min-height: 44px; padding: 10px; border: 1px solid var(--aa-line); border-radius: 6px; background: var(--aa-white); color: var(--aa-ink); font: 600 .85rem var(--aa-sans); cursor: pointer; }
+.aa-register-methods button[aria-pressed="true"] { border-color: var(--aa-primary); background: var(--aa-lila); color: var(--aa-primary); }
+.aa-google-access.aa-google-independent { border: 0; padding: 0; margin-block: 18px; }
+.aa-google-profile { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--aa-line); border-radius: 6px; background: var(--aa-crema); overflow-wrap: anywhere; }
+.aa-google-profile p, .aa-google-error-help { margin: 0; font-size: .86rem; line-height: 1.5; }
+.aa-google-profile small { color: var(--aa-muted); }
+.aa-google-error-help { margin-top: 8px; }
+.aa-google-error-help a { text-decoration: underline; }
+@media(max-width: 380px) { .aa-register-methods { grid-template-columns: 1fr; } }

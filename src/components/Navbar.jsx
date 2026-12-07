@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { contarProductosCarrito } from '../services/carritoService'
 import { obtenerSesion, cerrarSesion } from '../services/sesionService'
@@ -9,6 +9,7 @@ function Navbar() {
   const [sesion, setSesion] = useState(obtenerSesion)
   const [cantidad, setCantidad] = useState(contarProductosCarrito)
   const [abierto, setAbierto] = useState(false)
+  const cabeceraRef = useRef(null)
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -21,6 +22,25 @@ function Navbar() {
     eventos.forEach(e => window.addEventListener(e, actualizar))
     return () => eventos.forEach(e => window.removeEventListener(e, actualizar))
   }, [])
+
+  // Compensa la altura real de la cabecera fija en los enlaces internos.
+  useEffect(() => {
+    const cabecera = cabeceraRef.current
+    if (!cabecera) return
+    const raiz = document.documentElement
+    const actualizarAltura = () => {
+      if (!abierto) raiz.style.setProperty('--aa-header-height', `${Math.ceil(cabecera.getBoundingClientRect().height)}px`)
+    }
+    actualizarAltura()
+    const observador = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(actualizarAltura) : null
+    observador?.observe(cabecera)
+    window.addEventListener('resize', actualizarAltura)
+    return () => {
+      observador?.disconnect()
+      window.removeEventListener('resize', actualizarAltura)
+    }
+  }, [abierto])
+  useEffect(() => () => document.documentElement.style.removeProperty('--aa-header-height'), [])
 
   const cerrar = () => setAbierto(false)
   const equipo = ['Administrador', 'Vendedor'].includes(sesion?.tipoUsuario)
@@ -41,7 +61,7 @@ function Navbar() {
   }
 
   return (
-    <header className="aa-header">
+    <header className="aa-header" ref={cabeceraRef}>
       <div className="aa-topline">Preparados florales para animales</div>
       <nav className="aa-nav aa-wrap" aria-label="Navegación principal" onKeyDown={e => { if (e.key === 'Escape') cerrar() }}>
         <Link className="aa-brand aa-brand--logo" to="/" onClick={cerrar}>
@@ -74,7 +94,7 @@ function Navbar() {
           </Link>
           <div className="aa-desktop-account">
             {equipo && <Link to="/admin" onClick={cerrar}>Panel</Link>}
-            {sesion && <button className="aa-link-button" type="button" onClick={salir}>Salir</button>}
+            {sesion ? <button className="aa-link-button" type="button" onClick={salir}>Salir</button> : <Link className="aa-register-link" to="/registro" onClick={cerrar}>Crear cuenta</Link>}
           </div>
         </div>
       </nav>
