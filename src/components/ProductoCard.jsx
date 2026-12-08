@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatearCLP, obtenerCarrito } from '../services/carritoService'
+import EtiquetaFamilia from './EtiquetaFamilia'
 import '../styles/alma.css'
 
 export default function ProductoCard({ producto, onAgregar }) {
@@ -33,7 +34,7 @@ export default function ProductoCard({ producto, onAgregar }) {
         {sinStock && <span className="aa-stock-label">Agotado</span>}
       </Link>
       <div className="aa-product-body">
-        <span className="aa-eyebrow">{producto.categoria}{producto.contenidoMl > 0 ? ` · ${producto.contenidoMl} ml` : ''}</span>
+        <EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/>
         <h3><Link to={ruta}>{producto.nombre}</Link></h3>
         <p>{producto.descripcion}</p>
         <div className="aa-price">

@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import ProductoCard from '../components/ProductoCard'
 import { obtenerCategorias, obtenerProductos } from '../services/productosService'
 import { agregarAlCarrito } from '../services/carritoService'
+import { GuiaFormulas, InformacionImportante } from '../components/GuiaFormulas'
 import '../styles/alma.css'
 
 const normalizar = valor => String(valor ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
@@ -70,6 +71,10 @@ export default function Productos({ soloOfertas = false }) {
         <h1>{soloOfertas ? 'Ofertas' : 'Encuentra tu preparado floral'}</h1>
         <p>Explora los productos y consulta su información antes de elegir.</p>
       </div></header>
+      <section className="aa-wrap aa-family-catalog">
+        <InformacionImportante/>
+        {estado === 'listo' && <GuiaFormulas categorias={categorias} seleccion={categoria} alElegir={valor => cambiar('categoria',valor)}/>}
+      </section>
       <section className="aa-wrap aa-section aa-catalog-layout" aria-label="Catálogo de productos">
         <aside className="aa-filtros" aria-label="Filtros de productos">
           <h2>Explorar tienda</h2>

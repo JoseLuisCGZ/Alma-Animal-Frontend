@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { contarProductosCarrito } from '../services/carritoService'
 import { obtenerSesion, cerrarSesion } from '../services/sesionService'
 import LogoAlma from './LogoAlma'
@@ -10,7 +10,6 @@ function Navbar() {
   const [cantidad, setCantidad] = useState(contarProductosCarrito)
   const [abierto, setAbierto] = useState(false)
   const cabeceraRef = useRef(null)
-  const location = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -45,15 +44,6 @@ function Navbar() {
   const cerrar = () => setAbierto(false)
   const equipo = ['Administrador', 'Vendedor'].includes(sesion?.tipoUsuario)
 
-  function irSeccion(evento, id) {
-    cerrar()
-    if (location.pathname === '/') {
-      evento.preventDefault()
-      navigate(`/#${id}`)
-      document.getElementById(id)?.scrollIntoView({ behavior: 'auto' })
-    }
-  }
-
   function salir() {
     cerrarSesion()
     cerrar()
@@ -76,7 +66,9 @@ function Navbar() {
           <NavLink end to="/" onClick={cerrar}>Inicio</NavLink>
           <NavLink to="/productos" onClick={cerrar}>Tienda</NavLink>
           <NavLink to="/nosotros" onClick={cerrar}>Sobre Alma Animal</NavLink>
-          <Link to="/#preguntas" onClick={e => irSeccion(e, 'preguntas')}>Preguntas frecuentes</Link>
+          <NavLink to="/preguntas-frecuentes" onClick={cerrar}>Preguntas frecuentes</NavLink>
+          <NavLink to="/informacion-importante" onClick={cerrar}>Información importante</NavLink>
+          <NavLink to="/blogs" onClick={cerrar}>Información útil</NavLink>
           <NavLink to="/contacto" onClick={cerrar}>Contacto</NavLink>
           <div className="aa-mobile-account">
             {equipo && <Link to="/admin" onClick={cerrar}>Panel administrativo</Link>}

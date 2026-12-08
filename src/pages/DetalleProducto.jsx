@@ -4,6 +4,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { obtenerProductoPorId } from '../services/productosService'
 import { agregarAlCarrito, obtenerCarrito, formatearCLP } from '../services/carritoService'
+import EtiquetaFamilia from '../components/EtiquetaFamilia'
+import { InformacionImportante } from '../components/GuiaFormulas'
 import '../styles/alma.css'
 
 function Ficha({ producto }) {
@@ -25,14 +27,14 @@ function Ficha({ producto }) {
     <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/productos">Tienda</Link><span aria-hidden="true">/</span><span aria-current="page">{producto.nombre}</span></nav>
     <div className="aa-detail-grid">
       <div className="aa-detail-media">{imagen ? <img src={producto.imagen} alt={producto.nombre} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>
-      <div className="aa-detail-copy"><span className="aa-eyebrow">{producto.categoria}{producto.contenidoMl > 0 ? ` · ${producto.contenidoMl} ml` : ''}</span><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
+      <div className="aa-detail-copy"><EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
         <div className="aa-price aa-detail-price"><strong>{formatearCLP(producto.precio)}</strong>{producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}</div>
         <p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>
         <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-primary" disabled={!disponible} onClick={agregar}>{disponible ? 'Añadir al carrito' : 'Sin stock'}</button><Link to="/carrito" className="aa-btn aa-btn-outline">Ver carrito</Link></div>
         <p className="aa-detail-feedback" role="status">{mensaje}</p><p className="aa-hero-note">Tienda en desarrollo. Los pagos reales aún no están habilitados.</p>
       </div>
     </div>
-    <section className="aa-detail-info" aria-label="Información del preparado"><h2>Conoce el preparado</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div><p className="aa-message">Los preparados florales no sustituyen el diagnóstico ni el tratamiento veterinario. Consulta a un profesional ante dudas sobre la salud de tu animal.</p></section>
+    <section className="aa-detail-info" aria-label="Información del preparado"><h2>Conoce el preparado</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div><InformacionImportante/></section>
     <Link className="aa-text-link" to="/productos">← Volver a la tienda</Link>
   </>
 }

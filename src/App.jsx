@@ -9,6 +9,9 @@ import Nosotros from './pages/Nosotros'
 import Blogs from './pages/Blogs'
 import BlogDetalle from './pages/BlogDetalle'
 import Contacto from './pages/Contacto'
+import PreguntasFrecuentes from './pages/PreguntasFrecuentes'
+import InformacionImportante from './pages/InformacionImportante'
+import { ScrollAlCambiarPagina, InicioConRedireccion } from './components/NavegacionPagina'
 import Registro from './pages/Registro'
 import Login from './pages/Login'
 import Carrito from './pages/Carrito'
@@ -29,8 +32,8 @@ import { Link } from 'react-router-dom'
 const ADMIN = ['Administrador']
 const EQUIPO = ['Administrador', 'Vendedor']
 function NoEncontrada(){return <div className="aa-home"><Navbar/><main className="aa-wrap aa-section"><h1>Página no encontrada</h1><p>La dirección no está disponible.</p><Link to="/" className="aa-btn aa-btn-primary">Volver al inicio</Link></main><Footer/></div>}
-export default function App(){return <Router><Routes>
-  <Route path="/" element={<Home/>}/>
+export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
+  <Route path="/" element={<InicioConRedireccion><Home/></InicioConRedireccion>}/>
   <Route path="/productos" element={<Productos/>}/>
   <Route path="/productos/:id" element={<DetalleProducto/>}/>
   <Route path="/ofertas" element={<Ofertas/>}/>
@@ -40,6 +43,8 @@ export default function App(){return <Router><Routes>
   <Route path="/blogs" element={<Blogs/>}/>
   <Route path="/blogs/:slug" element={<BlogDetalle/>}/>
   <Route path="/contacto" element={<Contacto/>}/>
+  <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes/>}/>
+  <Route path="/informacion-importante" element={<InformacionImportante/>}/>
   <Route path="/login" element={<RutaSoloInvitados><Login/></RutaSoloInvitados>}/>
   <Route path="/registro" element={<RutaSoloInvitados><Registro/></RutaSoloInvitados>}/>
   <Route path="/registro/google" element={<Navigate to="/registro" replace/>}/>
