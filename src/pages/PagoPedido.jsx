@@ -34,6 +34,28 @@ function GestionPago({ id, usuarioId }) {
     return () => { vigente = false }
   }, [id, usuarioId, intento])
 
+  // La conciliación ocurre en Spring Boot, incluso si esta página está cerrada.
+  // Aquí solo consultamos MySQL mediante la API propia; jamás asumimos que un retorno es un pago.
+  useEffect(() => {
+    if (pedido?.estado !== pendiente) return
+    let vigente = true
+    let consultando = false
+    async function actualizar() {
+      if (!vigente || consultando || bloqueo.current || obtenerSesion()?.id !== usuarioId) return
+      consultando = true
+      try {
+        const lista = await obtenerMisPedidos()
+        if (!vigente || bloqueo.current || obtenerSesion()?.id !== usuarioId) return
+        const propio = lista.find(p => String(p.id) === id)
+        if (propio) setPedido(actual => actual?.estado === pendiente ? propio : actual)
+      } catch { /* La consulta manual sigue disponible ante un fallo temporal. */ }
+      finally { consultando = false }
+    }
+    const timer = window.setInterval(actualizar, 5000)
+    window.addEventListener('focus', actualizar)
+    return () => { vigente = false; window.clearInterval(timer); window.removeEventListener('focus', actualizar) }
+  }, [pedido?.estado, id, usuarioId])
+
   async function ejecutar(accion) {
     if (bloqueo.current || !pedido || obtenerSesion()?.id !== usuarioId) return
     if (accion === 'cancelar' && !window.confirm('¿Quieres solicitar la cancelación del pago? El inventario solo se liberará cuando el servidor confirme que corresponde.')) return
@@ -73,13 +95,13 @@ function GestionPago({ id, usuarioId }) {
     {cancelado && <p role="status">El servidor registra este pedido como cancelado. Si deseas comprar, vuelve a la tienda.</p>}
     {!confirmado && !cancelado && <>
       <h2>Mercado Pago</h2>
-      <p>Prepara el enlace de pago y ábrelo en otra pestaña. Cuando termines, regresa aquí y presiona Verificar pago.</p>
+      <p>Prepara el enlace de pago y ábrelo en otra pestaña. Cuando termines, regresa aquí. La tienda comprobará automáticamente el estado de tu pedido. Si tarda, puedes verificarlo manualmente.</p>
       {pago && <p role="status">Estado del pago: <strong>{pago.estadoPago}</strong>{pago.estadoPago === 'iniciando' && '. Aún no hay una orden externa verificada; conserva este pedido.'}{pago.estadoPago !== 'iniciando' && !enlace && !pago.acreditado && '. Todavía no se ha confirmado el pedido.'}</p>}
       {error && <p role="alert" className="aa-form-error">{error} Si ya intentaste pagar, verifica este mismo pedido antes de repetir la compra.</p>}
       {ocupado && <p role="status">{ocupado === 'iniciar' ? 'Preparando pago…' : ocupado === 'cancelar' ? 'Comprobando cancelación…' : 'Consultando Mercado Pago…'}</p>}
       <div className="aa-detail-actions">
         {enlace && !ocupado ? <a className="aa-btn aa-btn-primary" href={enlace} target="_blank" rel="noopener noreferrer">Abrir Mercado Pago</a> : <button type="button" className="aa-btn aa-btn-primary" disabled={!!ocupado || pedido.estado !== pendiente} onClick={() => ejecutar('iniciar')}>Preparar o recuperar pago</button>}
-        <button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={() => ejecutar('sincronizar')}>Verificar pago</button>
+        <button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={() => ejecutar('sincronizar')}>Verificar ahora</button>
         <button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={() => ejecutar('cancelar')}>Solicitar cancelación</button>
       </div>
       <small>No cierres la compra creando otro pedido si hay un error de conexión. Puedes regresar a este pedido desde tu cuenta.</small>
