@@ -17,6 +17,12 @@ async function operar(id, accion) {
   return pago
 }
 
+export async function consultarEstadoPago(id) {
+  const pedidoId = idValido(id)
+  const pago = await solicitarApi(`/pagos/pedidos/${pedidoId}`, { autenticada: true })
+  if (pago !== null && String(pago?.pedidoId) !== pedidoId) throw new Error('El servidor devolvió un pedido diferente.')
+  return pago
+}
 export const iniciarPago = id => operar(id, 'iniciar')
 export const sincronizarPago = id => operar(id, 'sincronizar')
 export const cancelarPago = id => operar(id, 'cancelar')

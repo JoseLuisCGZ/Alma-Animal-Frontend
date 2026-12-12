@@ -10,20 +10,21 @@ import { obtenerTarifasActivas, cotizarEnvio } from '../services/enviosService'
 import { crearPedido } from '../services/pedidosService'
 import { regionesComunas } from '../data/regiones'
 import '../styles/alma.css'
-const codigos=['arica-parinacota','tarapaca','antofagasta','atacama','coquimbo','valparaiso','metropolitana','ohiggins','maule','nuble','biobio','araucania','los-rios','los-lagos','aysen','magallanes']
+import { codigosRegiones as codigos, datosDespachoGuardados } from '../utils/datosDespacho'
 const dinero=v=>formatearCLP(Number(v??0))
 function Resumen({pedido:p}) {
   return <section className="aa-form-panel aa-order-receipt"><span className="aa-eyebrow">Reserva registrada · Prueba local</span><h1>Pedido #{p.id}</h1><p>Estado: <strong>{p.estado}</strong>. No se ha realizado ningún cobro.</p><dl className="aa-order-totals"><div><dt>Subtotal</dt><dd>{dinero(p.subtotal)}</dd></div><div><dt>Descuento{p.cupon?` (${p.cupon})`:''}</dt><dd>−{dinero(p.descuento)}</dd></div><div><dt>Despacho</dt><dd>{dinero(p.costoEnvio)}</dd></div><div><dt>Total del pedido</dt><dd>{dinero(p.total)}</dd></div></dl>{p.fechaExpiracion&&<p>Vencimiento de la reserva (hora de Chile): {String(p.fechaExpiracion).replace('T',' ').slice(0,16)}.</p>}<p>Puedes preparar el pago desde esta pantalla o recuperarlo desde Mis pedidos.</p><div className="aa-detail-actions"><Link to={`/pago/${p.id}`} className="aa-btn aa-btn-primary">Continuar al pago</Link><Link to="/mi-cuenta" className="aa-btn aa-btn-outline">Ver mis pedidos</Link><Link to="/productos" className="aa-btn aa-btn-outline">Volver a la tienda</Link></div></section>
 }
 export default function Checkout(){
   const [sesion,setSesion]=useState(obtenerSesion)
-  const [form,setForm]=useState(()=>({nombre:[sesion?.nombre,sesion?.apellidos].filter(Boolean).join(' '),correo:sesion?.correo??'',telefono:sesion?.telefono??'',region:'',comuna:'',direccion:sesion?.direccion??'',cupon:''}))
+  const [form,setForm]=useState(()=>({nombre:[sesion?.nombre,sesion?.apellidos].filter(Boolean).join(' '),correo:sesion?.correo??'',telefono:sesion?.telefono??'',...datosDespachoGuardados(sesion),cupon:''}))
   const [tarifas,setTarifas]=useState(null),[errorTarifas,setErrorTarifas]=useState(''),[intento,setIntento]=useState(0)
   const [error,setError]=useState(''),[ocupado,setOcupado]=useState(false),[pedido,setPedido]=useState(null),[incierto,setIncierto]=useState(false)
   const bloqueo=useRef(false)
   const {carrito,filas,cargando,error:errorCarrito,recargar}=useCarritoVerificado()
   useEffect(()=>{const actualizar=()=>setSesion(obtenerSesion());window.addEventListener('sesionActualizada',actualizar);return()=>window.removeEventListener('sesionActualizada',actualizar)},[])
   useEffect(()=>{let vigente=true;obtenerTarifasActivas().then(t=>{if(vigente)setTarifas(t)}).catch(e=>{if(vigente)setErrorTarifas(e.message)});return()=>{vigente=false}},[intento])
+  useEffect(()=>{if(tarifas && form.region && !tarifas.some(t=>t.regionCodigo===form.region))setForm(f=>({...f,region:'',comuna:''}))},[tarifas,form.region])
   const tarifa=tarifas?.find(t=>t.regionCodigo===form.region)
   const comunas=regionesComunas[codigos.indexOf(form.region)]?.comunas??[]
   const subtotal=calcularSubtotal(filas)

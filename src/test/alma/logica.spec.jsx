@@ -27,6 +27,6 @@ describe('Validaciones',()=>{
  it('acepta otros dominios',()=>expect(validarEmailLogin('demo@example.com')).toBe(''))
  it('rechaza correo inválido',()=>expect(validarEmailLogin('demo')).not.toBe(''))
  it('rechaza contacto vacío',()=>expect(Object.values(validarContactoAlma({})).every(Boolean)).toBeTrue())
- it('valida contacto correcto',()=>expect(Object.values(validarContactoAlma({nombre:'Demo',correo:'demo@example.com',comentario:'Consulta de prueba'})).every(v=>v==='')).toBeTrue())
+ it('valida contacto correcto',()=>expect(Object.values(validarContactoAlma({nombre:'Demo',correo:'demo@gmail.com',comentario:'Consulta de prueba'})).every(v=>v==='')).toBeTrue())
  it('rechaza comentario mayor a 500 caracteres',()=>expect(validarContactoAlma({nombre:'Demo',correo:'demo@example.com',comentario:'a'.repeat(501)}).comentario).not.toBe(''))
 })

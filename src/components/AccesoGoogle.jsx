@@ -6,9 +6,12 @@ import { solicitarApi } from '../services/apiService'
 import { guardarSesion } from '../services/sesionService'
 import { normalizarRun, runValido } from '../utils/validacionesRegistro'
 
+import DatosDespachoRegistro from './DatosDespachoRegistro'
+import { despachoInicial, despachoRegistroValido } from '../utils/datosDespacho'
+
 const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
 export const googleDisponible = Boolean(import.meta.env.DEV && clientId)
-const inicial = { nombre: '', apellidos: '', run: '' }
+const inicial = { nombre: '', apellidos: '', run: '', ...despachoInicial }
 
 function GoogleFormulario({ modo, independiente }) {
   const navigate = useNavigate()
@@ -23,7 +26,7 @@ function GoogleFormulario({ modo, independiente }) {
   const registro = modo === 'registro'
   function cambiar(e) {
     setError('')
-    setDatos(d => ({ ...d, [e.target.name]: e.target.value }))
+    setDatos(d => ({ ...d, [e.target.name]: e.target.value, ...(e.target.name==='region'?{comuna:''}:{}) }))
   }
   async function autenticar(ruta, body) {
     if (bloqueo.current) return
@@ -57,7 +60,7 @@ function GoogleFormulario({ modo, independiente }) {
     try {
       const perfil = jwtDecode(respuesta.credential)
       setCorreoGoogle(typeof perfil.email === 'string' ? perfil.email : '')
-      setDatos({ nombre: typeof perfil.given_name === 'string' ? perfil.given_name.slice(0,50) : '', apellidos: typeof perfil.family_name === 'string' ? perfil.family_name.slice(0,100) : '', run: '' })
+      setDatos({ nombre: typeof perfil.given_name === 'string' ? perfil.given_name.slice(0,50) : '', apellidos: typeof perfil.family_name === 'string' ? perfil.family_name.slice(0,100) : '', run: '', ...despachoInicial })
     } catch { setCorreoGoogle(''); setDatos(inicial) }
     setCredential(respuesta.credential)
     autenticar('/auth/google', { credential: respuesta.credential })
@@ -73,9 +76,10 @@ function GoogleFormulario({ modo, independiente }) {
     if (!credential || !runValido(datos.run) || !datos.nombre.trim() || !datos.apellidos.trim()) {
       setError('Completa tus nombres, apellidos y un RUN válido.'); return
     }
+    if (!despachoRegistroValido(datos)) { setError('Completa región, comuna y dirección.'); return }
     autenticar('/auth/google/registro', {
       credential, nombre: datos.nombre.trim(), apellidos: datos.apellidos.trim(),
-      run: normalizarRun(datos.run), telefono: '', fechaNacimiento: null, region: '', comuna: '', direccion: ''
+      run: normalizarRun(datos.run), telefono: datos.telefono.trim(), fechaNacimiento: datos.fechaNacimiento || null, region: datos.region, comuna: datos.comuna, direccion: datos.direccion.trim()
     })
   }
   return <section className={`aa-google-access${independiente ? ' aa-google-independent' : ''}`} aria-label="Acceso con Google">
@@ -89,6 +93,7 @@ function GoogleFormulario({ modo, independiente }) {
       <label htmlFor="google-nombre">Nombre</label><input id="google-nombre" name="nombre" value={datos.nombre} onChange={cambiar} autoComplete="given-name" maxLength={50} required disabled={ocupado}/>
       <label htmlFor="google-apellidos">Apellidos</label><input id="google-apellidos" name="apellidos" value={datos.apellidos} onChange={cambiar} autoComplete="family-name" maxLength={100} required disabled={ocupado}/>
       <label htmlFor="google-run">RUN / RUT</label><input id="google-run" name="run" placeholder="12345678-5" value={datos.run} onChange={cambiar} maxLength={12} required disabled={ocupado}/>
+      <DatosDespachoRegistro datos={datos} cambiar={cambiar} prefijo="google" ocupado={ocupado}/>
       <button type="submit" className="aa-btn aa-btn-primary" disabled={ocupado}>{ocupado ? 'Creando cuenta…' : 'Crear cuenta con Google'}</button>
       <button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={reiniciar}>Elegir otra cuenta de Google</button>
     </form>}
