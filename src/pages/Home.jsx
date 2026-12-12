@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import LogoAlma from '../components/LogoAlma'
+import DestacadosInicio from '../components/DestacadosInicio'
 
 const accesos = [
   { numero: '01', titulo: 'Nuestra tienda', texto: 'Descubre las fórmulas y sus familias por colores.', ruta: '/productos', enlace: 'Ver catálogo' },
@@ -29,6 +30,7 @@ export default function Home() {
             <figure className="aa-hero-photo"><img src="/images/alma-animal/cuidado-animal.webp" alt="Una mujer acompaña a un perro pug y sostiene un frasco azul con gotero" width="1024" height="1024" fetchPriority="high"/><figcaption>Imagen ilustrativa de cuidado animal.</figcaption></figure>
           </div>
         </section>
+        <DestacadosInicio />
         <section className="aa-wrap aa-section aa-home-access" aria-labelledby="accesos-inicio">
           <span className="aa-eyebrow">Explora Alma Animal</span>
           <h2 id="accesos-inicio">Todo a tu alcance</h2>

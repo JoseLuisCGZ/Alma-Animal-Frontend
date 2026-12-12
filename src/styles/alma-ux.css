@@ -1,0 +1,30 @@
+/* Bootstrap aporta la cuadrícula; la identidad visual sigue siendo de Alma Animal. */
+.aa-destacados { padding-bottom: 36px; }
+.aa-destacados + .aa-home-access { padding-top: 36px; }
+.aa-destacados-grid > div { min-width: 0; }
+.aa-destacados .aa-product-card { transition: box-shadow .2s ease, transform .2s ease; }
+.aa-header .aa-menu a { padding: 8px 3px; }
+.aa-header .aa-menu .aa-nav-shop { color: var(--aa-primary); font-weight: 700; }
+.aa-header .aa-menu a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+.aa-admin-acceso { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; border: 1px solid var(--aa-line); border-radius: 10px; background: var(--aa-crema); text-decoration: none; overflow-wrap: anywhere; transition: border-color .2s, box-shadow .2s; }
+.aa-admin-acceso strong { font-size: 1.03rem; color: var(--aa-ink); }
+.aa-admin-acceso > span { font-size: .87rem; color: var(--aa-muted); }
+.aa-admin-acceso .aa-admin-acceso-enlace { margin-top: auto; padding-top: 8px; color: var(--aa-primary); font-weight: 650; }
+.aa-admin-acceso:hover, .aa-admin-acceso:focus-visible { border-color: var(--aa-primary); }
+.aa-home input, .aa-home select, .aa-home textarea { max-width: 100%; min-width: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .aa-destacados .aa-product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #363a3212; }
+  .aa-admin-acceso:hover { box-shadow: 0 4px 12px #363a3212; }
+}
+@media (max-width: 850px) {
+  .aa-header .aa-menu a { padding: 12px 4px; }
+  .aa-header .aa-menu .aa-nav-shop { font-size: 1rem; }
+  .aa-destacados .aa-section-head { align-items: flex-start; }
+}
+@media (max-width: 575px) {
+  .aa-destacados .aa-section-head > a { width: 100%; }
+  .aa-admin-acceso { min-height: 104px; }
+  .aa-admin-accesos .row { --bs-gutter-x: .75rem; }
+  .aa-destacados .row { --bs-gutter-x: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .aa-destacados .aa-product-card, .aa-admin-acceso { transition: none; } }

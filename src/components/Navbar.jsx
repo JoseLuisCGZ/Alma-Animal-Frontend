@@ -64,7 +64,8 @@ function Navbar() {
         <button type="button" className="aa-menu-toggle" aria-expanded={abierto} aria-controls="aa-menu" onClick={() => setAbierto(v => !v)}>{abierto ? 'Cerrar' : 'Menú'}</button>
         <div id="aa-menu" className={`aa-menu ${abierto ? 'aa-menu-open' : ''}`}>
           <NavLink end to="/" onClick={cerrar}>Inicio</NavLink>
-          <NavLink to="/productos" onClick={cerrar}>Tienda</NavLink>
+          <NavLink to="/productos" onClick={cerrar} className={({isActive}) => `aa-nav-shop${isActive ? ' active' : ''}`}>Tienda</NavLink>
+          <NavLink to="/ofertas" onClick={cerrar}>Ofertas</NavLink>
           <NavLink to="/nosotros" onClick={cerrar}>Sobre Alma Animal</NavLink>
           <NavLink to="/preguntas-frecuentes" onClick={cerrar}>Preguntas frecuentes</NavLink>
           <NavLink to="/informacion-importante" onClick={cerrar}>Información importante</NavLink>
