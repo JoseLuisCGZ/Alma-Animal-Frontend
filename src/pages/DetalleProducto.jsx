@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { obtenerProductoPorId } from '../services/productosService'
+import { obtenerGaleria, urlImagen } from '../services/imagenesProductoService'
 import { agregarAlCarrito, obtenerCarrito, formatearCLP } from '../services/carritoService'
 import EtiquetaFamilia from '../components/EtiquetaFamilia'
 import { InformacionImportante } from '../components/GuiaFormulas'
@@ -10,8 +11,17 @@ import '../styles/alma.css'
 
 function Ficha({ producto }) {
   const [imagenFallida, setImagenFallida] = useState(false)
+  const [galeria, setGaleria] = useState([])
+  const [seleccion, setSeleccion] = useState(0)
+  useEffect(() => {
+    let vivo = true
+    obtenerGaleria(producto.id).then(fotos => {if(vivo && Array.isArray(fotos))setGaleria(fotos)}).catch(()=>{})
+    return () => {vivo=false}
+  }, [producto.id])
+  const fotos = galeria.length ? galeria : producto.imagen ? [{id:'principal',ruta:producto.imagen}] : []
+  const rutaFoto = urlImagen(fotos[seleccion]?.ruta)
   const [mensaje, setMensaje] = useState('')
-  const imagen = typeof producto.imagen === 'string' && producto.imagen.trim() && !/\/assetsimg\//i.test(producto.imagen) && !imagenFallida
+  const imagen = typeof rutaFoto === 'string' && rutaFoto.trim() && !/\/assetsimg\//i.test(rutaFoto) && !imagenFallida
   const disponible = Number(producto.stock) > 0 && producto.activo !== false
   function agregar() {
     const cantidad = Number(obtenerCarrito().find(p => p.id === producto.id)?.cantidad ?? 0)
@@ -26,7 +36,7 @@ function Ficha({ producto }) {
   return <>
     <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/productos">Tienda</Link><span aria-hidden="true">/</span><span aria-current="page">{producto.nombre}</span></nav>
     <div className="aa-detail-grid">
-      <div className="aa-detail-media">{imagen ? <img src={producto.imagen} alt={producto.nombre} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>
+      <div className="aa-product-gallery"><div className="aa-detail-media">{imagen ? <img key={rutaFoto} src={rutaFoto} alt={`${producto.nombre} · Foto ${seleccion+1}`} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>{fotos.length>1&&<div className="aa-gallery-thumbs" aria-label="Galería de fotografías">{fotos.map((foto,i)=><button key={foto.id} type="button" aria-label={`Ver fotografía ${i+1}`} aria-pressed={seleccion===i} onClick={()=>{setSeleccion(i);setImagenFallida(false)}}><img src={urlImagen(foto.ruta)} alt="" loading="lazy"/></button>)}</div>}</div>
       <div className="aa-detail-copy"><EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
         <div className="aa-price aa-detail-price"><strong>{formatearCLP(producto.precio)}</strong>{producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}</div>
         <p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>

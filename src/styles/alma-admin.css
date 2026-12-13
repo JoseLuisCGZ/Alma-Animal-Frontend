@@ -133,3 +133,14 @@
   .aa-admin-layout .aa-admin-secondary,
   .aa-admin-layout .aa-admin-acceso { transition: none; }
 }
+
+
+/* Selector de fotografías */
+.aa-fotos-selector{margin:18px 0 24px;padding:18px;background:#fcfaff;border:1px solid #ded9e8;border-radius:10px;display:grid;gap:12px}
+.aa-fotos-cabecera{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#344a80}
+.aa-fotos-cabecera h3{margin:0;font-size:1rem}.aa-fotos-selector>p,.aa-fotos-selector>small{margin:0;color:#555968;font-size:.88rem}
+.aa-fotos-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:145px;padding:16px;width:100%;border:2px dashed #aba0d1;border-radius:9px;background:#f3eef9;color:#344a80;cursor:pointer;text-align:center;font:inherit}
+.aa-fotos-drop:hover,.aa-fotos-drop.aa-fotos-arrastre{background:#e5ddf2;border-color:#344a80}.aa-fotos-drop:disabled{opacity:.65;cursor:default}.aa-fotos-drop small{font-size:.75rem}
+.aa-fotos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.aa-fotos-tarjeta{min-width:0;border:1px solid #ded9e8;border-radius:8px;background:white;overflow:hidden}.aa-fotos-vista{position:relative;aspect-ratio:1;display:grid;place-items:center;background:#f3eef9;overflow:hidden}.aa-fotos-vista img{width:100%;height:100%;object-fit:contain}.aa-fotos-vista>span{padding:5px;font-size:.75rem}.aa-fotos-vista img+span{position:absolute;top:7px;left:7px;border-radius:5px;background:#344a80;color:white;padding:4px 8px}
+.aa-fotos-acciones{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.aa-fotos-acciones button{flex:1;white-space:normal;font-size:.75rem;padding:6px 8px}

@@ -1,10 +1,11 @@
 import { obtenerToken } from './sesionService'
 
-const API_BASE = (import.meta.env.VITE_SPRING_API_URL || 'http://localhost:8080').replace(/\/+$/, '')
+export const API_BASE = (import.meta.env.VITE_SPRING_API_URL || 'http://localhost:8080').replace(/\/+$/, '')
 
 export async function solicitarApi(ruta, { autenticada = false, method = 'GET', body } = {}) {
   const headers = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const multipart = typeof FormData !== 'undefined' && body instanceof FormData
+  if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   if (autenticada) {
     const token = obtenerToken()
     if (!token) throw new Error('Debes iniciar sesión para realizar esta operación.')
@@ -13,7 +14,7 @@ export async function solicitarApi(ruta, { autenticada = false, method = 'GET', 
   let respuesta
   try {
     respuesta = await fetch(`${API_BASE}/api/v1${ruta}`, {
-      method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+      method, headers, ...(body !== undefined ? { body: multipart ? body : JSON.stringify(body) } : {})
     })
   } catch {
     throw new Error('No se pudo conectar con el servidor. Comprueba que Spring Boot esté iniciado.')

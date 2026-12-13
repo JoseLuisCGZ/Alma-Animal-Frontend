@@ -1,10 +1,11 @@
 import { solicitarApi } from './apiService'
+import { urlImagen, rutaImagen, optimizarFoto, MAX_FOTOS } from './imagenesProductoService'
 
 // Compatibilidad temporal con las vistas antiguas. Las nuevas vistas consultarán MySQL.
 export const categoriasProducto = ['Terapia floral', 'Preparados florales', 'Otros productos']
 
 function normalizarProducto(p) {
-  return { ...p, precio: Number(p.precio), precioAnterior: p.precioAnterior == null ? null : Number(p.precioAnterior),
+  return { ...p, ...(p.imagen ? {imagen: urlImagen(p.imagen)} : {}), precio: Number(p.precio), precioAnterior: p.precioAnterior == null ? null : Number(p.precioAnterior),
     stock: Number(p.stock), stockCritico: p.stockCritico == null ? null : Number(p.stockCritico),
     contenidoMl: Number(p.contenidoMl), activo: p.activo === true, destacado: p.destacado === true }
 }
@@ -21,7 +22,7 @@ function prepararProducto(datos, anterior = {}) {
     nombre: texto(p.nombre), descripcion: texto(p.descripcion), precio: Number(p.precio),
     precioAnterior: numeroOpcional(p.precioAnterior), descuento: opcional(p.descuento),
     stock: Number(p.stock), stockCritico: numeroOpcional(p.stockCritico), categoria: texto(p.categoria),
-    imagen: opcional(p.imagen), proposito: opcional(p.proposito), ingredientes: opcional(p.ingredientes),
+    imagen: opcional(rutaImagen(p.imagen)), proposito: opcional(p.proposito), ingredientes: opcional(p.ingredientes),
     modoUso: opcional(p.modoUso), advertencia: texto(p.advertencia), contenidoMl,
     activo: p.activo ?? true, destacado: p.destacado ?? false
   }
@@ -63,4 +64,23 @@ export async function actualizarProducto(id, datos) {
 export async function eliminarProducto(id) {
   await solicitarApi(`/productos/${encodeURIComponent(id)}`, { autenticada: true, method: 'DELETE' })
   return true
+}
+
+// Guarda el producto y su galería en una sola transacción del backend.
+export async function guardarProductoConImagenes(id, datos, fotos) {
+  if (fotos.length > MAX_FOTOS) throw new Error('Puedes guardar hasta cinco fotografías.')
+  const form = new FormData()
+  form.append('producto', new Blob([JSON.stringify(prepararProducto({...datos, imagen: null}))], {type:'application/json'}))
+  const orden = []
+  let indice = 0
+  for (const foto of fotos) {
+    if (foto.archivo) {
+      const blob = await optimizarFoto(foto.archivo)
+      form.append('archivos', blob, `foto-${indice}.jpg`)
+      orden.push(`nuevo:${indice++}`)
+    } else { orden.push(foto.id) }
+  }
+  form.append('orden', new Blob([JSON.stringify(orden)], {type:'application/json'}))
+  const ruta = id ? `/productos/${encodeURIComponent(id)}/con-imagenes` : '/productos/con-imagenes'
+  return normalizarProducto(await solicitarApi(ruta, {autenticada:true, method:id?'PUT':'POST', body:form}))
 }
