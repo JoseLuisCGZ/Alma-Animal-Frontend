@@ -7,4 +7,5 @@ import './styles/base.css'
 import './styles/alma.css'
 import './styles/alma-admin.css'
 import './styles/alma-ux.css'
+import './styles/alma-tienda-v2.css'
 createRoot(document.getElementById('root')).render(<StrictMode><VigilanteSesion/><App/></StrictMode>)

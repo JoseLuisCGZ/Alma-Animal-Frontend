@@ -22,7 +22,7 @@ export default function DestacadosInicio() {
     return () => { vigente = false }
   }, [intento])
   return <section className="aa-wrap aa-section aa-destacados" aria-labelledby="destacados-titulo">
-    <div className="aa-section-head"><div><span className="aa-eyebrow">Nuestra tienda</span><h2 id="destacados-titulo">Descubre nuestros preparados</h2></div><Link className="aa-btn aa-btn-outline" to="/productos">Ver todo el catálogo</Link></div>
+    <div className="aa-section-head"><div><span className="aa-eyebrow">Nuestra tienda</span><h2 id="destacados-titulo">Productos destacados</h2></div><Link className="aa-btn aa-btn-outline" to="/productos">Ver todos los productos</Link></div>
     <p>Conoce una selección de productos disponibles. Revisa su ficha e información antes de elegir.</p>
     {estado === 'cargando' && <p role="status">Cargando productos…</p>}
     {estado === 'error' && <div className="aa-message" role="alert"><p>No pudimos cargar los productos en este momento.</p><button type="button" className="aa-btn aa-btn-outline" onClick={() => {setEstado('cargando'); setIntento(n=>n+1)}}>Reintentar</button></div>}

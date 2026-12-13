@@ -89,7 +89,7 @@ function GestionPago({ id, usuarioId }) {
   return <section className="aa-form-panel aa-order-receipt">
     <span className="aa-eyebrow">Paso 3 · Pago de prueba</span>
     <h1>{titulo}</h1><p>Pedido #{pedido.id} · <strong>{pedido.estado}</strong></p>
-    <p className="aa-message">Entorno académico. Usa exclusivamente las tarjetas de prueba de Mercado Pago. No se emiten boletas tributarias.</p>
+    <p className="aa-message">Modo de prueba: utiliza exclusivamente tarjetas de prueba de Mercado Pago. No se realizan cobros reales ni se emiten boletas tributarias.</p>
     <dl className="aa-order-totals">
       <div><dt>Subtotal</dt><dd>{dinero(pedido.subtotal)}</dd></div>
       <div><dt>Descuento{pedido.cupon ? ` (${pedido.cupon})` : ''}</dt><dd>−{dinero(pedido.descuento)}</dd></div>

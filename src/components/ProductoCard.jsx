@@ -15,6 +15,8 @@ export default function ProductoCard({ producto, onAgregar }) {
   }, [agregado])
   const sinStock = Number(producto.stock) <= 0
   const imagen = typeof producto.imagen === 'string' && producto.imagen.trim() && !/\/assetsimg\//i.test(producto.imagen) && !imagenFallida
+  const descuento = Number(producto.precioAnterior) > Number(producto.precio) && Number(producto.precio) >= 0
+    ? Math.floor(100 * (1 - Number(producto.precio) / Number(producto.precioAnterior))) : 0
   const ruta = `/productos/${encodeURIComponent(producto.id)}`
   function agregar() {
     if (!onAgregar || sinStock) return
@@ -31,7 +33,7 @@ export default function ProductoCard({ producto, onAgregar }) {
     <article className="aa-product-card">
       <Link className="aa-product-media" to={ruta} aria-label={`Ver ${producto.nombre}`}>
         {imagen ? <img src={producto.imagen} alt={producto.nombre} loading="lazy" onError={() => setImagenFallida(true)} /> : <span className="aa-image-placeholder">Imagen próximamente</span>}
-        {sinStock && <span className="aa-stock-label">Agotado</span>}
+        {sinStock ? <span className="aa-stock-label">Agotado</span> : descuento > 0 && <span className="aa-commerce-discount">−{descuento}%</span>}
       </Link>
       <div className="aa-product-body">
         <EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/>
