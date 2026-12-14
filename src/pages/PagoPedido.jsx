@@ -7,6 +7,7 @@ import { obtenerMisPedidos } from '../services/pedidosService'
 import { iniciarPago, sincronizarPago, cancelarPago, enlaceCheckout, consultarEstadoPago } from '../services/pagosService'
 import { formatearCLP } from '../services/carritoService'
 import '../styles/alma.css'
+import { CabeceraCompra, TotalesCompra, AvisoPrueba } from '../components/CheckoutPresentacion'
 
 const dinero = v => formatearCLP(Number(v ?? 0))
 const pendiente = 'Pendiente de pago'
@@ -59,8 +60,8 @@ function GestionPago({ id, usuarioId }) {
     return () => { vigente = false; window.clearInterval(timer); window.removeEventListener('focus', actualizar) }
   }, [pedido?.estado, id, usuarioId])
 
-  async function ejecutar(accion) {
-    if (bloqueo.current || !pedido || obtenerSesion()?.id !== usuarioId) return
+  async function ejecutar(accion, ventana = null) {
+    if (bloqueo.current || !pedido || obtenerSesion()?.id !== usuarioId) { ventana?.close(); return }
     if (accion === 'cancelar' && !window.confirm('¿Quieres solicitar la cancelación del pago? El inventario solo se liberará cuando el servidor confirme que corresponde.')) return
     bloqueo.current = true
     revision.current += 1
@@ -68,10 +69,16 @@ function GestionPago({ id, usuarioId }) {
     try {
       const fn = { iniciar: iniciarPago, sincronizar: sincronizarPago, cancelar: cancelarPago }[accion]
       const resultado = await fn(id)
-      if (!montado.current || obtenerSesion()?.id !== usuarioId) return
+      if (!montado.current || obtenerSesion()?.id !== usuarioId) { ventana?.close(); return }
+      const destino = accion === 'iniciar' ? enlaceCheckout(resultado) : null
+      if (ventana && !ventana.closed) {
+        if (destino) { try { ventana.location.replace(destino) } catch { ventana.close() } }
+        else ventana.close()
+      }
       setPago(resultado)
       setPedido(p => ({ ...p, estado: resultado.estadoPedido }))
     } catch (e) {
+      ventana?.close()
       if (montado.current && obtenerSesion()?.id === usuarioId) setError(e.message || 'No se pudo verificar el pago. Conservamos tu pedido; no crees otro.')
     } finally {
       bloqueo.current = false
@@ -85,36 +92,40 @@ function GestionPago({ id, usuarioId }) {
   const confirmado = estadosConfirmados.includes(pedido.estado)
   const cancelado = pedido.estado === 'Cancelado'
   const fallido = !confirmado && !cancelado && ['failed','expired'].includes(pago?.estadoPago)
-  const titulo = confirmado ? 'Pedido confirmado' : cancelado ? 'Pedido cancelado' : fallido ? 'No se pudo completar el pago' : 'Completa tu pago'
-  return <section className="aa-form-panel aa-order-receipt">
-    <span className="aa-eyebrow">Paso 3 · Pago de prueba</span>
-    <h1>{titulo}</h1><p>Pedido #{pedido.id} · <strong>{pedido.estado}</strong></p>
-    <p className="aa-message">Modo de prueba: utiliza exclusivamente tarjetas de prueba de Mercado Pago. No se realizan cobros reales ni se emiten boletas tributarias.</p>
-    <dl className="aa-order-totals">
-      <div><dt>Subtotal</dt><dd>{dinero(pedido.subtotal)}</dd></div>
-      <div><dt>Descuento{pedido.cupon ? ` (${pedido.cupon})` : ''}</dt><dd>−{dinero(pedido.descuento)}</dd></div>
-      <div><dt>Despacho</dt><dd>{dinero(pedido.costoEnvio)}</dd></div>
-      <div><dt>Total del pedido</dt><dd><strong>{dinero(pedido.total)}</strong></dd></div>
-    </dl>
-    {confirmado && <p role="status">{pago?.acreditado === true ? 'Pago acreditado y verificado por el servidor.' : 'El servidor registra este pedido como confirmado o en despacho.'} Puedes seguir su estado en Mis pedidos.</p>}
-    {cancelado && <p role="status">El servidor registra este pedido como cancelado. Si deseas comprar, vuelve a la tienda.</p>}
-    {!confirmado && !cancelado && <>
-      <h2>Mercado Pago</h2>
-      {fallido && <div className="aa-message" role="alert"><strong>El proveedor informó un pago fallido o vencido.</strong><p>Tu pedido #{pedido.id} no está confirmado. Consulta el estado o solicita cancelación; no generes otro pedido mientras exista una reserva sin resolver.</p><Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link">Ver opciones de recuperación</Link></div>}
-      <p>Prepara el enlace de pago y ábrelo en otra pestaña. Cuando termines, regresa aquí. La tienda comprobará automáticamente el estado de tu pedido. Si tarda, puedes verificarlo manualmente.</p>
-      {pago && <p role="status">Estado del pago: <strong>{pago.estadoPago}</strong>{pago.estadoPago === 'iniciando' && '. Aún no hay una orden externa verificada; conserva este pedido.'}{pago.estadoPago !== 'iniciando' && !enlace && !pago.acreditado && '. Todavía no se ha confirmado el pedido.'}</p>}
-      {error && <p role="alert" className="aa-form-error">{error} Si ya intentaste pagar, verifica este mismo pedido antes de repetir la compra.</p>}
-      {ocupado && <p role="status">{ocupado === 'iniciar' ? 'Preparando pago…' : ocupado === 'cancelar' ? 'Comprobando cancelación…' : 'Consultando Mercado Pago…'}</p>}
-      <div className="aa-detail-actions">
-        {enlace && !ocupado ? <a className="aa-btn aa-btn-primary" href={enlace} target="_blank" rel="noopener noreferrer">Abrir Mercado Pago</a> : <button type="button" className="aa-btn aa-btn-primary" disabled={!!ocupado || pedido.estado !== pendiente || fallido} onClick={() => ejecutar('iniciar')}>Preparar o recuperar pago</button>}
-        <button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={() => ejecutar('sincronizar')}>Verificar ahora</button>
-        <button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={() => ejecutar('cancelar')}>Solicitar cancelación</button>
-      </div>
-      {!fallido && <p><Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link">¿No pudiste completar el pago?</Link></p>}
-      <small>No cierres la compra creando otro pedido si hay un error de conexión. Puedes regresar a este pedido desde tu cuenta.</small>
-    </>}
-    <div className="aa-detail-actions"><Link to="/mi-cuenta" className="aa-btn aa-btn-outline">Mis pedidos</Link><Link to="/productos" className="aa-btn aa-btn-outline">Volver a la tienda</Link></div>
-  </section>
+  const esperando = !!pago && !confirmado && !cancelado && !fallido && !enlace && pago.estadoPago !== 'iniciando'
+  const titulo = confirmado ? '¡Gracias por tu compra!' : cancelado ? 'Compra cancelada' : fallido ? 'No pudimos completar tu pago' : esperando ? 'Estamos verificando tu pago' : 'Finaliza tu compra'
+  function pagar() {
+    if (bloqueo.current || pedido.estado !== pendiente || fallido) return
+    // Abrir dentro del clic evita el bloqueo de ventanas emergentes. Solo se navega a una URL validada.
+    let ventana = null
+    try { ventana = window.open('about:blank','_blank'); if (ventana) ventana.opener = null } catch { ventana?.close(); ventana = null }
+    ejecutar('iniciar', ventana)
+  }
+  return <>
+    <CabeceraCompra paso={confirmado?4:3} titulo={titulo} texto={confirmado?'Tu compra quedó registrada correctamente.':cancelado?'Este pedido ya no está activo.':fallido?'Revisa el estado antes de realizar otro pedido.':esperando?'Esperamos la confirmación del proveedor.':'Revisa el resumen y elige cómo continuar.'}/>
+    <AvisoPrueba/>
+    <div className="aa-checkout-payment-grid">
+      <section className="aa-form-panel aa-checkout-method">
+        {confirmado || cancelado ? <div className={`aa-checkout-result ${confirmado?'ok':'cancelado'}`} role="status"><span aria-hidden="true">{confirmado?'✓':'×'}</span><h2>{confirmado?'Compra confirmada':'Pedido cancelado'}</h2><p>{confirmado?(pago?.acreditado===true?'Tu pago de prueba fue acreditado y verificado.':'El servidor registra tu pedido como confirmado o en despacho.'):'Puedes regresar a la tienda para realizar una nueva compra.'}</p><p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')} · {pedido.estado}</p></div> : <>
+          <h2>Método de pago</h2>
+          <div className="aa-checkout-provider"><div className="aa-checkout-provider-head"><span className="aa-checkout-radio" aria-hidden="true"/><strong>Mercado Pago</strong></div><p>Paga con los medios disponibles en Mercado Pago.</p><div className="aa-checkout-provider-icons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M15 11h6v5h-6z"/></svg></div></div>
+          <p className="aa-checkout-subtitle">Los datos de tu tarjeta se ingresan directamente en Mercado Pago. Usa únicamente una tarjeta de prueba.</p>
+          {fallido&&<p role="alert" className="aa-form-error">El proveedor informó un pago fallido o vencido. Consulta el estado de este pedido o solicita su cancelación.</p>}
+          {esperando&&<p role="status" className="aa-checkout-wait">Todavía no hemos recibido la confirmación. No necesitas crear otro pedido.</p>}
+          {pago?.estadoPago==='iniciando'&&<p role="status">Estamos recuperando tu enlace de pago. Conserva este pedido.</p>}
+          {enlace&&<p role="status" className="aa-checkout-wait">Tu enlace está listo. Cuando termines de pagar, vuelve a esta pestaña: la confirmación se actualizará automáticamente.</p>}
+          {ocupado&&<p role="status">{ocupado==='iniciar'?'Preparando tu pago…':ocupado==='cancelar'?'Comprobando cancelación…':'Consultando el estado de tu pago…'}</p>}
+          {error&&<p role="alert" className="aa-form-error">{error} Si ya intentaste pagar, verifica este mismo pedido antes de repetir la compra.</p>}
+          <p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')}</p>
+          <details className="aa-checkout-help"><summary>¿Necesitas ayuda con tu pago?</summary><p>Si cerraste Mercado Pago o ya realizaste el pago, puedes comprobar el estado de tu compra aquí.</p><div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('sincronizar')}>Verificar pago</button><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('cancelar')}>Solicitar cancelación</button></div><Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link">Opciones de recuperación</Link></details>
+        </>}
+      </section>
+      <aside className="aa-form-panel aa-checkout-summary"><h2>Resumen de compra</h2><TotalesCompra pedido={pedido} confirmado={confirmado}/>
+        {!confirmado&&!cancelado&&(enlace&&!ocupado?<a className="aa-btn aa-btn-primary aa-checkout-pay" href={enlace} target="_blank" rel="noopener noreferrer">Pagar {dinero(pedido.total)} →</a>:<button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado||fallido||pedido.estado!==pendiente||esperando} onClick={pagar}>{ocupado==='iniciar'?'Preparando…':esperando?'Esperando confirmación':`Pagar ${dinero(pedido.total)} →`}</button>)}
+        {confirmado?<><Link to="/mi-cuenta" className="aa-btn aa-btn-primary aa-checkout-pay">Ver mi pedido</Link><Link to="/productos" className="aa-btn aa-btn-outline aa-checkout-pay">Seguir comprando</Link></>:cancelado?<Link to="/productos" className="aa-btn aa-btn-primary aa-checkout-pay">Volver a la tienda</Link>:<Link to="/mi-cuenta" className="aa-text-link aa-checkout-account">Ver mis pedidos</Link>}
+      </aside>
+    </div>
+  </>
 }
 
 export default function PagoPedido() {
@@ -128,7 +139,7 @@ export default function PagoPedido() {
   if (!sesion) return <Navigate to="/login" replace />
   if (sesion.tipoUsuario !== 'Cliente') return <Navigate to="/mi-cuenta" replace />
   if (!/^[1-9]\d*$/.test(id ?? '') || !Number.isSafeInteger(Number(id))) return <Navigate to="/mi-cuenta" replace />
-  return <div className="aa-home"><Navbar/><main className="aa-wrap aa-section aa-cart-page">
+  return <div className="aa-home"><Navbar/><main className="aa-wrap aa-section aa-cart-page aa-checkout-commercial">
     {import.meta.env.DEV ? <GestionPago key={`${sesion.id}:${id}`} id={id} usuarioId={sesion.id}/> : <section className="aa-form-panel"><h1>Pagos no disponibles</h1><p>Esta integración solo funciona en el entorno de pruebas local.</p><Link to="/mi-cuenta" className="aa-btn aa-btn-outline">Mis pedidos</Link></section>}
   </main><Footer/></div>
 }
