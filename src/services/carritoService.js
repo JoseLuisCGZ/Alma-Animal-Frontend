@@ -32,7 +32,7 @@ export function calcularSubtotal(carrito) { return carrito.reduce((s,p) => s + N
 export function contarProductosCarrito() { return obtenerCarrito().reduce((s,p) => s+p.cantidad, 0) }
 export function formatearCLP(valor) { return new Intl.NumberFormat('es-CL', {style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(valor)) }
 export function vaciarCarrito() { return guardarCarrito([]) }
-// Conserva la cantidad solicitada; no elimina ni reduce productos sin permiso.
+
 export function verificarCarrito(carrito, productos) {
   const mapa = new Map(productos.map(p => [p.id,p]))
   return carrito.map(item => {
