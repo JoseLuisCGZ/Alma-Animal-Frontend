@@ -1,5 +1,4 @@
 import { agregarAlCarrito, actualizarCantidad, calcularSubtotal, contarProductosCarrito, eliminarDelCarrito, guardarCarrito, obtenerCarrito, verificarCarrito, vaciarCarrito } from '../../services/carritoService'
-import { validarContactoAlma } from '../../utils/contactoAlma'
 import { normalizarRun, runValido, calcularDvRun } from '../../utils/validacionesRegistro'
 import { validarEmailLogin } from '../../utils/validacionesLogin'
 const producto={id:'floral-demo',nombre:'Preparado demo',precio:12990,stock:3,activo:true}
@@ -26,7 +25,4 @@ describe('Validaciones',()=>{
  it('rechaza RUN inválido',()=>expect(runValido('12.345.678-4')).toBeFalse())
  it('acepta otros dominios',()=>expect(validarEmailLogin('demo@example.com')).toBe(''))
  it('rechaza correo inválido',()=>expect(validarEmailLogin('demo')).not.toBe(''))
- it('rechaza contacto vacío',()=>expect(Object.values(validarContactoAlma({})).every(Boolean)).toBeTrue())
- it('valida contacto correcto',()=>expect(Object.values(validarContactoAlma({nombre:'Demo',correo:'demo@gmail.com',comentario:'Consulta de prueba'})).every(v=>v==='')).toBeTrue())
- it('rechaza comentario mayor a 500 caracteres',()=>expect(validarContactoAlma({nombre:'Demo',correo:'demo@example.com',comentario:'a'.repeat(501)}).comentario).not.toBe(''))
 })

@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {MemoryRouter, Routes, Route} from 'react-router-dom'
 import ProductoCard from '../../components/ProductoCard'
 import Contacto from '../../pages/Contacto'
+import WhatsAppFlotante from '../../components/WhatsAppFlotante'
 import RutaProtegida from '../../components/RutaProtegida'
 import {vaciarCarrito} from '../../services/carritoService'
 import {blogs} from '../../data/blogs'
@@ -17,7 +18,9 @@ describe('Vistas de Alma Animal',()=>{
  it('muestra los datos del preparado recibido por props',()=>{render(<ProductoCard producto={producto}/>);expect(contenedor.textContent).toContain('Preparado demo');expect(contenedor.textContent).toContain('30 ml')})
  it('bloquea compra sin stock',()=>{render(<ProductoCard producto={{...producto,stock:0}} onAgregar={()=>{}}/>);expect(contenedor.querySelector('button').disabled).toBeTrue()})
  it('ejecuta la acción de añadir al carrito',()=>{const agregar=jasmine.createSpy('agregar');render(<ProductoCard producto={producto} onAgregar={agregar}/>);act(()=>contenedor.querySelector('button').click());expect(agregar).toHaveBeenCalledWith(producto)})
- it('muestra los errores al validar el contacto vacío',()=>{render(<Contacto/>);act(()=>contenedor.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));expect(contenedor.textContent).toContain('Ingresa tu nombre.')})
+ it('muestra correo y WhatsApp pendiente sin formulario de consultas',()=>{render(<Contacto/>,'/contacto');expect(contenedor.querySelector('main form')).toBeNull();expect(contenedor.querySelector('main a[href="mailto:paula.almaanimal@gmail.com"]')).not.toBeNull();expect(contenedor.textContent).toContain('Próximamente disponible');expect(contenedor.querySelector('.aa-whatsapp-float')).toBeNull()})
+ it('el botón del carrito dirige a contacto cuando falta el número',()=>{render(<WhatsAppFlotante/>,'/carrito');expect(contenedor.querySelector('a').getAttribute('href')).toBe('/contacto')})
+ it('no muestra el botón flotante durante el pago',()=>{render(<WhatsAppFlotante/>,'/pago/20');expect(contenedor.querySelector('.aa-whatsapp-float')).toBeNull()})
  it('conserva dos artículos con detalles',()=>{expect(blogs.length).toBe(2);expect(blogs.every(b=>b.slug&&b.secciones.length>0)).toBeTrue()})
  function rutas(){return <Routes><Route path="/admin" element={<RutaProtegida rolesPermitidos={['Administrador']}><p>Panel permitido</p></RutaProtegida>}/><Route path="/login" element={<p>Inicio de sesión requerido</p>}/><Route path="/" element={<p>Acceso restringido</p>}/></Routes>}
  it('redirige a un visitante sin sesión',()=>{render(rutas(),'/admin');expect(contenedor.textContent).toContain('Inicio de sesión requerido')})

@@ -25,11 +25,11 @@ import ProductoFormulario from './pages/admin/ProductoFormulario'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 import UsuarioFormulario from './pages/admin/UsuarioFormulario'
 import AdminBoletas from './pages/admin/AdminBoletas'
-import AdminConsultas from './pages/admin/AdminConsultas'
 import RutaProtegida from './components/RutaProtegida'
 import RutaSoloInvitados from './components/RutaSoloInvitados'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import WhatsAppFlotante from './components/WhatsAppFlotante'
 import { Link } from 'react-router-dom'
 const ADMIN = ['Administrador']
 const EQUIPO = ['Administrador', 'Vendedor']
@@ -61,9 +61,9 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/admin/boletas" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminBoletas/></RutaProtegida>}/>
   <Route path="/admin/productos/nuevo" element={<RutaProtegida rolesPermitidos={ADMIN}><ProductoFormulario/></RutaProtegida>}/>
   <Route path="/admin/productos/:id/editar" element={<RutaProtegida rolesPermitidos={ADMIN}><ProductoFormulario/></RutaProtegida>}/>
-  <Route path="/admin/consultas" element={<RutaProtegida rolesPermitidos={ADMIN}><AdminConsultas/></RutaProtegida>}/>
+  <Route path="/admin/consultas" element={<RutaProtegida rolesPermitidos={ADMIN}><Navigate to="/admin" replace/></RutaProtegida>}/>
   <Route path="/admin/usuarios" element={<RutaProtegida rolesPermitidos={ADMIN}><AdminUsuarios/></RutaProtegida>}/>
   <Route path="/admin/usuarios/nuevo" element={<RutaProtegida rolesPermitidos={ADMIN}><UsuarioFormulario/></RutaProtegida>}/>
   <Route path="/admin/usuarios/:id/editar" element={<RutaProtegida rolesPermitidos={ADMIN}><UsuarioFormulario/></RutaProtegida>}/>
   <Route path="*" element={<NoEncontrada/>}/>
-</Routes></Router>}
+</Routes><WhatsAppFlotante/></Router>}

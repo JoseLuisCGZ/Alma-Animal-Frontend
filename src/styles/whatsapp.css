@@ -1,0 +1,42 @@
+.aa-whatsapp-float {
+    position: fixed;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 1000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 12px 18px;
+    background: #128c7e;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50px;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,.18);
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.aa-whatsapp-float svg { flex-shrink: 0; }
+.aa-whatsapp-float:hover { background: #075e54; color: #fff; text-decoration: none; transform: translateY(-3px); }
+.aa-whatsapp-float:focus-visible, .aa-contact-wa-button:focus-visible { outline: 3px solid #344a80; outline-offset: 4px; }
+.aa-whatsapp-float:active { transform: scale(.97); }
+.aa-whatsapp-label { white-space: nowrap; }
+.aa-contact-intro { margin-bottom: 28px; }
+.aa-contact-channel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.aa-contact-channel { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+.aa-contact-channel h2, .aa-contact-channel p { margin: 0; }
+.aa-contact-icon { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: #e9edf5; color: #344a80; }
+.aa-contact-icon-wa { background: #e5f5eb; color: #128c7e; }
+.aa-contact-email { color: #344a80; font-weight: 600; overflow-wrap: anywhere; }
+.aa-contact-channels .aa-contact-wa-button, .aa-contact-channels .aa-contact-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: auto; text-align: center; text-decoration: none; }
+.aa-contact-channels .aa-contact-wa-button { background: #128c7e; color: white; border: 1px solid #128c7e; }
+.aa-contact-channels .aa-contact-wa-button:hover { background: #075e54; color: white; border-color: #075e54; }
+.aa-contact-unavailable { margin-top: auto; padding: 12px; border: 1px solid #dce5df; border-radius: 8px; color: #375e4d; background: #f1f7f3; font-size: .9rem; }
+.aa-contact-extra { margin-top: 24px; }
+.aa-contact-links { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+@media (max-width: 760px) { .aa-contact-channel-grid { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 600px) { .aa-whatsapp-float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); min-width: 58px; min-height: 58px; padding: 13px; border-radius: 50%; } .aa-whatsapp-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .aa-whatsapp-float { transition: none; } .aa-whatsapp-float:hover,.aa-whatsapp-float:active { transform: none; } }
