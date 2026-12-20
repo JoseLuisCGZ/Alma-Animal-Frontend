@@ -53,7 +53,7 @@ function GoogleFormulario({ modo, independiente }) {
     autenticar('/auth/google/registro',{credential,nombre:datos.nombre.trim(),apellidos:datos.apellidos.trim()})
   }
   return <section className={`aa-google-access${independiente?' aa-google-independent':''}`} aria-label="Acceso con Google">
-    {!credential&&<p>{registro?'Elige tu cuenta de Google para empezar.':'O ingresa con una cuenta registrada mediante Google.'}</p>}
+    {!credential&&<p>{registro?'Elige tu cuenta de Google para empezar.':'Continúa con Google. Si eres nuevo, podrás crear una cuenta sin contraseña.'}</p>}
     {!credential&&!ocupado&&<div className="aa-google-button"><GoogleLogin onSuccess={recibir} onError={()=>setError('No se pudo acceder a Google. Comprueba tu navegador o intenta nuevamente.')} text={registro?'signup_with':'signin_with'} locale="es" theme="outline" size="large" useOneTap={false}/></div>}
     {paso==='registro'&&credential&&<form className="aa-form" onSubmit={registrar}>
       <div className="aa-google-profile"><strong>Completa tu perfil</strong>{correoGoogle&&<small>{correoGoogle}</small>}<p>Comprueba tu nombre y apellidos. No necesitas crear una contraseña.</p></div>
@@ -62,9 +62,9 @@ function GoogleFormulario({ modo, independiente }) {
       <button type="submit" className="aa-btn aa-btn-primary" disabled={ocupado}>{ocupado?'Creando cuenta…':'Crear cuenta con Google'}</button><button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={reiniciar}>Elegir otra cuenta de Google</button>
     </form>}
     {paso==='vincular'&&credential&&<form className="aa-form" onSubmit={vincular}>
-      <div className="aa-google-profile"><strong>Vincula tu cuenta existente</strong>{correoGoogle&&<small>{correoGoogle}</small>}<p>Para conservar tus pedidos y datos, confirma la contraseña que utilizas en Alma Animal (no la de Google). Solo se requiere una vez.</p></div>
+      <div className="aa-google-profile"><strong>Ya tienes una cuenta de Alma Animal</strong>{correoGoogle&&<small>{correoGoogle}</small>}<p>Este correo ya tiene una cuenta. Confirma una vez tu contraseña de Alma Animal (no la de Google) para conservar tus pedidos y habilitar ambos métodos de acceso.</p></div>
       <label htmlFor="google-clave-local">Contraseña de Alma Animal</label><input id="google-clave-local" type="password" autoComplete="current-password" value={contrasena} onChange={e=>setContrasena(e.target.value)} required maxLength={72} disabled={ocupado}/>
-      <button type="submit" className="aa-btn aa-btn-primary" disabled={ocupado||!contrasena}>{ocupado?'Vinculando…':'Vincular e iniciar sesión'}</button><button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={reiniciar}>Elegir otra cuenta</button>
+      <button type="submit" className="aa-btn aa-btn-primary" disabled={ocupado||!contrasena}>{ocupado?'Vinculando…':'Confirmar e iniciar sesión'}</button><button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={reiniciar}>Elegir otra cuenta</button>
     </form>}
     {ocupado&&paso==='elegir'&&<p role="status">Verificando identidad…</p>}
     {credential&&paso==='elegir'&&!ocupado&&<button type="button" className="aa-btn aa-btn-outline" onClick={reiniciar}>Volver a elegir cuenta de Google</button>}
