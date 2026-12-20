@@ -59,8 +59,8 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/admin" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminDashboard/></RutaProtegida>}/>
   <Route path="/admin/productos" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminProductos/></RutaProtegida>}/>
   <Route path="/admin/boletas" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminBoletas/></RutaProtegida>}/>
-  <Route path="/admin/productos/nuevo" element={<RutaProtegida rolesPermitidos={ADMIN}><ProductoFormulario/></RutaProtegida>}/>
-  <Route path="/admin/productos/:id/editar" element={<RutaProtegida rolesPermitidos={ADMIN}><ProductoFormulario/></RutaProtegida>}/>
+  <Route path="/admin/productos/nuevo" element={<RutaProtegida rolesPermitidos={EQUIPO}><ProductoFormulario/></RutaProtegida>}/>
+  <Route path="/admin/productos/:id/editar" element={<RutaProtegida rolesPermitidos={EQUIPO}><ProductoFormulario/></RutaProtegida>}/>
   <Route path="/admin/consultas" element={<RutaProtegida rolesPermitidos={ADMIN}><Navigate to="/admin" replace/></RutaProtegida>}/>
   <Route path="/admin/usuarios" element={<RutaProtegida rolesPermitidos={ADMIN}><AdminUsuarios/></RutaProtegida>}/>
   <Route path="/admin/usuarios/nuevo" element={<RutaProtegida rolesPermitidos={ADMIN}><UsuarioFormulario/></RutaProtegida>}/>

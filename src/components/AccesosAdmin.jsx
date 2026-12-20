@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom'
 
 export default function AccesosAdmin({ admin }) {
   const opciones = [
-    ['Pedidos', admin ? 'Revisa las compras y prepara los despachos.' : 'Consulta el estado de las compras.', '/admin/boletas'],
-    ['Productos', admin ? 'Gestiona el catálogo, precios e inventario.' : 'Consulta el catálogo y el inventario.', '/admin/productos'],
-    ...(admin ? [['Añadir producto', 'Publica un nuevo preparado en la tienda.', '/admin/productos/nuevo'], ['Cupones', 'Configura descuentos para tus clientes.', '/admin?seccion=cupones'], ['Despachos', 'Gestiona regiones y tarifas de envío.', '/admin?seccion=despachos']] : [])
+    ['Pedidos', 'Revisa las compras y prepara los despachos.', '/admin/boletas'],
+    ['Productos', 'Gestiona el catálogo, precios e inventario.', '/admin/productos'],
+    ['Añadir producto', 'Publica un nuevo preparado en la tienda.', '/admin/productos/nuevo'],
+    ['Cupones', 'Configura descuentos para tus clientes.', '/admin?seccion=cupones'],
+    ...(admin ? [['Despachos', 'Gestiona regiones y tarifas de envío.', '/admin?seccion=despachos']] : [])
   ]
   return <section className="aa-admin-panel aa-admin-accesos" aria-labelledby="admin-accesos-titulo">
     <h2 id="admin-accesos-titulo">Accesos rápidos</h2>

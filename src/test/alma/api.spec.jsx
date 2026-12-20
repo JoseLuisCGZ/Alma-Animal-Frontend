@@ -4,6 +4,7 @@ import { actualizarTarifa } from '../../services/enviosService'
 import { crearDescuento } from '../../services/descuentosService'
 import { obtenerProductos, obtenerProductosAdministrativos } from '../../services/productosService'
 import { registrarCliente } from '../../services/registroService'
+import { cambiarBloqueoUsuario } from '../../services/usuariosService'
 function token(){return `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`}
 function sesion(){sessionStorage.setItem('almaAnimal_sesion',JSON.stringify({id:1,tipoUsuario:'Cliente',token:token()}))}
 function respuesta(datos,status=200){return Promise.resolve({status,ok:status>=200&&status<300,json:async()=>datos})}
@@ -18,5 +19,6 @@ describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
  it('no activa tarifa sin costo',()=>{expect(()=>actualizarTarifa('metropolitana',{costo:'',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
  it('rechaza tarifa decimal',()=>expect(()=>actualizarTarifa('metropolitana',{costo:3.5,activo:true})).toThrow())
  it('normaliza el cupón',async()=>{sesion();fetch.and.returnValue(respuesta({id:1},201));await crearDescuento({codigo:' demo10 ',porcentaje:10,activo:true});expect(JSON.parse(fetch.calls.mostRecent().args[1].body).codigo).toBe('DEMO10')})
- it('registro no envía rol ni confirmación',async()=>{fetch.and.returnValue(respuesta({id:1},201));await registrarCliente({run:'12.345.678-5',nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba',confirmarContrasena:'demo-solo-prueba',tipoUsuario:'Administrador'});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.run).toBe('123456785');expect(body.tipoUsuario).toBeUndefined();expect(body.confirmarContrasena).toBeUndefined()})
+ it('registro solo envía datos básicos',async()=>{fetch.and.returnValue(respuesta({id:1},201));await registrarCliente({run:'12.345.678-5',nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba',confirmarContrasena:'demo-solo-prueba',tipoUsuario:'Administrador',direccion:'Demo',fechaNacimiento:'2000-01-01'});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body).toEqual({nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba'})})
+ it('bloquea mediante PATCH, sin eliminar la cuenta',async()=>{sesion();fetch.and.returnValue(respuesta({id:1,bloqueado:true}));await cambiarBloqueoUsuario(1,true);const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/usuarios/1/bloqueo');expect(op.method).toBe('PATCH');expect(JSON.parse(op.body)).toEqual({bloqueado:true})})
 })
