@@ -33,7 +33,7 @@ export default function Login() {
         <label htmlFor="contrasena">Contraseña</label><div className="aa-password"><input id="contrasena" name="contrasena" type={visible?'text':'password'} autoComplete="current-password" required value={contrasena} onChange={e=>setContrasena(e.target.value)}/><button type="button" aria-pressed={visible} onClick={()=>setVisible(v=>!v)}>{visible?'Ocultar':'Mostrar'}</button></div>
         {error&&<p className="aa-form-error" role="alert">{error}</p>}
         <button className="aa-btn aa-btn-primary" type="submit" disabled={ocupado}>{ocupado?'Ingresando…':'Ingresar'}</button>
-      </form><AccesoGoogle modo="login"/><p className="aa-auth-switch">¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link></p><Link className="aa-text-link" to="/productos">Volver a la tienda</Link>
+      </form><Link className="aa-text-link" to="/recuperar-cuenta">¿Olvidaste tu contraseña o necesitas activar tu cuenta?</Link><AccesoGoogle modo="login"/><p className="aa-auth-switch">¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link></p><Link className="aa-text-link" to="/productos">Volver a la tienda</Link>
     </section>
   </main><Footer/></div>
 }
