@@ -14,6 +14,7 @@ import InformacionImportante from './pages/InformacionImportante'
 import { ScrollAlCambiarPagina, InicioConRedireccion } from './components/NavegacionPagina'
 import Registro from './pages/Registro'
 import Login from './pages/Login'
+import CuentaCorreo from './pages/CuentaCorreo'
 import Carrito from './pages/Carrito'
 import Checkout from './pages/Checkout'
 import PagoPedido from './pages/PagoPedido'
@@ -49,6 +50,8 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/informacion-importante" element={<InformacionImportante/>}/>
   <Route path="/login" element={<RutaSoloInvitados><Login/></RutaSoloInvitados>}/>
   <Route path="/registro" element={<RutaSoloInvitados><Registro/></RutaSoloInvitados>}/>
+  <Route path="/recuperar-cuenta" element={<CuentaCorreo key="solicitar"/>}/>
+  <Route path="/confirmar-cuenta" element={<CuentaCorreo key="confirmar" confirmar/>}/>
   <Route path="/registro/google" element={<Navigate to="/registro" replace/>}/>
   <Route path="/carrito" element={<Carrito/>}/>
   <Route path="/checkout" element={<Checkout/>}/>
