@@ -1,9 +1,10 @@
+import { prepararRespuesta } from './fetchCsrfMock'
 import { registrarCliente, confirmarRegistro, reenviarCodigoRegistro } from '../../services/registroService'
 describe('Registro mediante código',()=>{
   const desafio='a'.repeat(43)
-  beforeEach(()=>spyOn(window,'fetch').and.resolveTo({status:204,ok:true}))
+  beforeEach(()=>{spyOn(window,'fetch');prepararRespuesta({status:204,ok:true})})
   it('inicia registro y recibe desafío, nunca un código',async()=>{
-    fetch.and.resolveTo({status:202,ok:true,json:async()=>({desafio})})
+    prepararRespuesta({status:202,ok:true,json:async()=>({desafio})})
     expect(await registrarCliente({nombre:'Ana',apellidos:'Demo',correo:' DEMO@example.com ',contrasena:'clave-de-prueba-123'})).toEqual({desafio})
     const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/auth/codigo/iniciar');expect(JSON.parse(op.body).correo).toBe('demo@example.com')
   })

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { solicitarEnlace, confirmarCuenta } from '../services/cuentaCorreoService'
-import { cerrarSesion } from '../services/sesionService'
+import { sincronizarSesion } from '../services/sesionService'
 import '../styles/alma.css'
 
 export default function CuentaCorreo({ confirmar = false }) {
@@ -26,7 +26,7 @@ export default function CuentaCorreo({ confirmar = false }) {
     }
     bloqueo.current=true; setOcupado(true)
     try {
-      if (confirmar) { await confirmarCuenta(token,clave); setToken(''); setClave(''); setRepetir(''); cerrarSesion() }
+      if (confirmar) { await confirmarCuenta(token,clave); setToken(''); setClave(''); setRepetir(''); await sincronizarSesion() }
       else { await solicitarEnlace(correo); setCorreo('') }
       setListo(true)
     } catch(e) { setError(e.message || 'No se pudo completar la solicitud.') }

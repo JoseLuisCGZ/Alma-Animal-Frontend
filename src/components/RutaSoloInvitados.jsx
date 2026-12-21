@@ -1,8 +1,9 @@
 import { Navigate } from 'react-router-dom'
-import { obtenerSesion } from '../services/sesionService'
+import { obtenerSesion, suscribirSesion } from '../services/sesionService'
+import { useSyncExternalStore } from 'react'
 
 function RutaSoloInvitados({ children }) {
-  const sesion = obtenerSesion()
+  const sesion = useSyncExternalStore(suscribirSesion, obtenerSesion)
 
   if (!sesion) {
     return children

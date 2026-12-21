@@ -19,8 +19,8 @@ export default function Login() {
     if (ocupado) return
     setError(''); setOcupado(true)
     try {
-      const { usuario, token } = await iniciarSesion(correo, contrasena)
-      guardarSesion(usuario, token)
+      const { usuario, expiraEn } = await iniciarSesion(correo, contrasena)
+      guardarSesion(usuario, expiraEn)
       navigate(['Administrador','Vendedor'].includes(usuario.tipoUsuario) ? '/admin' : '/mi-cuenta', { replace: true })
     } catch (err) { setError(err.message || 'No se pudo iniciar sesión.') }
     finally { setOcupado(false) }

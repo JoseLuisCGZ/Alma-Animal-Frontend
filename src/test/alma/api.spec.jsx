@@ -1,3 +1,5 @@
+import { guardarSesion, limpiarSesionLocal } from '../../services/sesionService'
+import { prepararRespuesta } from './fetchCsrfMock'
 import { solicitarApi } from '../../services/apiService'
 import { crearPedido } from '../../services/pedidosService'
 import { actualizarTarifa } from '../../services/enviosService'
@@ -5,20 +7,19 @@ import { crearDescuento } from '../../services/descuentosService'
 import { obtenerProductos, obtenerProductosAdministrativos } from '../../services/productosService'
 import { registrarCliente } from '../../services/registroService'
 import { cambiarBloqueoUsuario } from '../../services/usuariosService'
-function token(){return `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`}
-function sesion(){sessionStorage.setItem('almaAnimal_sesion',JSON.stringify({id:1,tipoUsuario:'Cliente',token:token()}))}
+function sesion(){guardarSesion({id:1,tipoUsuario:'Cliente'},Date.now()+3600000)}
 function respuesta(datos,status=200){return Promise.resolve({status,ok:status>=200&&status<300,json:async()=>datos})}
 describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
- beforeEach(()=>{sessionStorage.removeItem('almaAnimal_sesion');spyOn(window,'fetch')});afterEach(()=>sessionStorage.removeItem('almaAnimal_sesion'))
- it('consulta productos sin token',async()=>{fetch.and.returnValue(respuesta([]));await obtenerProductos();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/productos');expect(op.headers.Authorization).toBeUndefined()})
- it('consulta administrativa con Bearer',async()=>{sesion();fetch.and.returnValue(respuesta([]));await obtenerProductosAdministrativos();expect(fetch.calls.mostRecent().args[1].headers.Authorization).toMatch(/^Bearer /)})
+ beforeEach(()=>{limpiarSesionLocal();spyOn(window,'fetch')});afterEach(()=>limpiarSesionLocal())
+ it('consulta productos sin token',async()=>{prepararRespuesta(respuesta([]));await obtenerProductos();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/productos');expect(op.headers.Authorization).toBeUndefined();expect(op.credentials).toBe('omit')})
+ it('consulta administrativa con cookie sin Bearer',async()=>{sesion();prepararRespuesta(respuesta([]));await obtenerProductosAdministrativos();expect(fetch.calls.mostRecent().args[1].headers.Authorization).toBeUndefined();expect(fetch.calls.mostRecent().args[1].credentials).toBe('include')})
  it('rechaza solicitud protegida sin sesión',async()=>{await expectAsync(solicitarApi('/boletas',{autenticada:true})).toBeRejected();expect(fetch).not.toHaveBeenCalled()})
- it('propaga 403',async()=>{fetch.and.returnValue(respuesta({error:'Sin permisos'},403));await expectAsync(solicitarApi('/productos')).toBeRejectedWithError('Sin permisos')})
- it('acepta respuesta 204',async()=>{fetch.and.returnValue(respuesta(null,204));expect(await solicitarApi('/productos/demo',{method:'DELETE'})).toBeNull()})
- it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();fetch.and.returnValue(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
+ it('propaga 403',async()=>{prepararRespuesta(respuesta({error:'Sin permisos'},403));await expectAsync(solicitarApi('/productos')).toBeRejectedWithError('Sin permisos')})
+ it('acepta respuesta 204',async()=>{prepararRespuesta(respuesta(null,204));expect(await solicitarApi('/productos/demo',{method:'DELETE'})).toBeNull()})
+ it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();prepararRespuesta(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
  it('no activa tarifa sin costo',()=>{expect(()=>actualizarTarifa('metropolitana',{costo:'',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
  it('rechaza tarifa decimal',()=>expect(()=>actualizarTarifa('metropolitana',{costo:3.5,activo:true})).toThrow())
- it('normaliza el cupón',async()=>{sesion();fetch.and.returnValue(respuesta({id:1},201));await crearDescuento({codigo:' demo10 ',porcentaje:10,activo:true});expect(JSON.parse(fetch.calls.mostRecent().args[1].body).codigo).toBe('DEMO10')})
- it('registro solo envía datos básicos',async()=>{fetch.and.returnValue(respuesta({desafio:'a'.repeat(43)},202));await registrarCliente({run:'12.345.678-5',nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba',confirmarContrasena:'demo-solo-prueba',tipoUsuario:'Administrador',direccion:'Demo',fechaNacimiento:'2000-01-01'});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body).toEqual({nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba'})})
- it('bloquea mediante PATCH, sin eliminar la cuenta',async()=>{sesion();fetch.and.returnValue(respuesta({id:1,bloqueado:true}));await cambiarBloqueoUsuario(1,true);const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/usuarios/1/bloqueo');expect(op.method).toBe('PATCH');expect(JSON.parse(op.body)).toEqual({bloqueado:true})})
+ it('normaliza el cupón',async()=>{sesion();prepararRespuesta(respuesta({id:1},201));await crearDescuento({codigo:' demo10 ',porcentaje:10,activo:true});expect(JSON.parse(fetch.calls.mostRecent().args[1].body).codigo).toBe('DEMO10')})
+ it('registro solo envía datos básicos',async()=>{prepararRespuesta(respuesta({desafio:'a'.repeat(43)},202));await registrarCliente({run:'12.345.678-5',nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba',confirmarContrasena:'demo-solo-prueba',tipoUsuario:'Administrador',direccion:'Demo',fechaNacimiento:'2000-01-01'});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body).toEqual({nombre:'Demo',apellidos:'Prueba',correo:'demo@example.com',contrasena:'demo-solo-prueba'})})
+ it('bloquea mediante PATCH, sin eliminar la cuenta',async()=>{sesion();prepararRespuesta(respuesta({id:1,bloqueado:true}));await cambiarBloqueoUsuario(1,true);const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/usuarios/1/bloqueo');expect(op.method).toBe('PATCH');expect(op.headers['X-XSRF-TOKEN']).toBe('csrf-demo');expect(JSON.parse(op.body)).toEqual({bloqueado:true})})
 })

@@ -45,7 +45,7 @@ export default function Navbar() {
     const q = consulta.trim()
     cerrar(); navigate(q ? `/productos?q=${encodeURIComponent(q)}` : '/productos')
   }
-  function salir() { cerrarSesion(); cerrar(); navigate('/', {replace:true}) }
+  async function salir() { try { await cerrarSesion(); cerrar(); navigate('/', {replace:true}) } catch(e) { window.alert(e.message || "No se pudo cerrar la sesión. Intenta nuevamente.") } }
   return <header className="aa-header aa-commerce-header" ref={cabecera} onKeyDown={e => {if(e.key==='Escape') cerrar()}}>
     <div ref={superior} className="aa-commerce-upper">
       <div className="aa-commerce-top"><div className="aa-wrap"><span>Preparados florales para animales</span><div><Link to="/informacion-importante">Información importante</Link><Link to="/contacto">Contáctanos</Link></div></div></div>

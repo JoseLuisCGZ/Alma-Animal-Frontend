@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router-dom'
+import { useSyncExternalStore } from 'react'
 
 import {
-  obtenerSesion
+  obtenerSesion, suscribirSesion
 } from '../services/sesionService'
 
 function RutaProtegida({
@@ -9,7 +10,7 @@ function RutaProtegida({
   rolesPermitidos
 }) {
 
-  const sesion = obtenerSesion()
+  const sesion = useSyncExternalStore(suscribirSesion, obtenerSesion)
 
   if (!sesion) {
     return (

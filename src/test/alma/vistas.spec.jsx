@@ -6,14 +6,15 @@ import Contacto from '../../pages/Contacto'
 import WhatsAppFlotante from '../../components/WhatsAppFlotante'
 import RutaProtegida from '../../components/RutaProtegida'
 import {vaciarCarrito} from '../../services/carritoService'
+import {guardarSesion, limpiarSesionLocal} from '../../services/sesionService'
 import {blogs} from '../../data/blogs'
 globalThis.IS_REACT_ACT_ENVIRONMENT=true
 const producto={id:'demo',nombre:'Preparado demo',descripcion:'Descripción de prueba',categoria:'Preparados florales',contenidoMl:30,precio:12990,stock:2,activo:true}
-function guardarRol(rol){const token=`${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`;sessionStorage.setItem('almaAnimal_sesion',JSON.stringify({id:1,tipoUsuario:rol,token}))}
+function guardarRol(rol){guardarSesion({id:1,tipoUsuario:rol},Date.now()+3600000)}
 describe('Vistas de Alma Animal',()=>{
  let contenedor,root
- beforeEach(()=>{vaciarCarrito();sessionStorage.removeItem('almaAnimal_sesion');contenedor=document.createElement('div');document.body.appendChild(contenedor);root=createRoot(contenedor)})
- afterEach(()=>{act(()=>root.unmount());contenedor.remove();sessionStorage.removeItem('almaAnimal_sesion');vaciarCarrito()})
+ beforeEach(()=>{vaciarCarrito();limpiarSesionLocal();contenedor=document.createElement('div');document.body.appendChild(contenedor);root=createRoot(contenedor)})
+ afterEach(()=>{act(()=>root.unmount());contenedor.remove();limpiarSesionLocal();vaciarCarrito()})
  function render(vista,ruta='/'){act(()=>root.render(<MemoryRouter initialEntries={[ruta]}>{vista}</MemoryRouter>))}
  it('muestra los datos del preparado recibido por props',()=>{render(<ProductoCard producto={producto}/>);expect(contenedor.textContent).toContain('Preparado demo');expect(contenedor.textContent).toContain('30 ml')})
  it('bloquea compra sin stock',()=>{render(<ProductoCard producto={{...producto,stock:0}} onAgregar={()=>{}}/>);expect(contenedor.querySelector('button').disabled).toBeTrue()})

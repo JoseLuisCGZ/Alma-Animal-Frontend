@@ -24,9 +24,9 @@ function GoogleFormulario({ modo, independiente }) {
     if (bloqueo.current) return
     bloqueo.current=true; setOcupado(true); setError('')
     try {
-      const {usuario,token} = await solicitarApi(ruta,{method:'POST',body})
+      const {usuario,expiraEn} = await solicitarApi(ruta,{method:'POST',body})
       if (usuario?.tipoUsuario !== 'Cliente') throw new Error('Google solo está disponible para clientes.')
-      guardarSesion(usuario,token); navigate('/mi-cuenta',{replace:true})
+      guardarSesion(usuario,expiraEn); navigate('/mi-cuenta',{replace:true})
     } catch(err) {
       if (ruta==='/auth/google' && err.status===409 && err.message==='Confirma tu contraseña de Alma Animal para vincular Google.') setPaso('vincular')
       else if (ruta==='/auth/google' && err.status===404 && err.message==='No existe una cuenta con este correo. Completa tu registro.') setPaso('registro')

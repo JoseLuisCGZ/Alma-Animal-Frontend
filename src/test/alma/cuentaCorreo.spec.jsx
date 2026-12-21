@@ -1,6 +1,7 @@
+import { prepararRespuesta } from './fetchCsrfMock'
 import { solicitarEnlace, confirmarCuenta } from '../../services/cuentaCorreoService'
 describe('Correo de cuenta',()=>{
-  beforeEach(()=>spyOn(window,'fetch').and.resolveTo({status:204,ok:true}))
+  beforeEach(()=>{spyOn(window,'fetch');prepararRespuesta({status:204,ok:true})})
   it('solicita un enlace sin credenciales ni token de sesion',async()=>{
     await solicitarEnlace(' Demo@Example.com ');const [url,op]=fetch.calls.mostRecent().args
     expect(url).toContain('/auth/correo/solicitar');expect(op.method).toBe('POST');expect(op.headers.Authorization).toBeUndefined();expect(JSON.parse(op.body)).toEqual({correo:'demo@example.com'})

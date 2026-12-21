@@ -1,3 +1,4 @@
+import { guardarSesion, limpiarSesionLocal } from '../../services/sesionService'
 import { datosDespachoGuardados, despachoRegistroValido } from '../../utils/datosDespacho'
 import { validarEmailLogin } from '../../utils/validacionesLogin'
 import { crearEnlaceWhatsApp, ocultarWhatsApp } from '../../utils/canalesContacto'
@@ -10,5 +11,5 @@ describe('Cierre funcional de la tienda',()=>{
   it('no genera enlace de WhatsApp sin número comercial válido',()=>{expect(crearEnlaceWhatsApp('')).toBeNull();expect(crearEnlaceWhatsApp('https://example.com')).toBeNull();expect(crearEnlaceWhatsApp('123')).toBeNull()})
   it('genera el enlace oficial y codifica el mensaje',()=>{const enlace=new URL(crearEnlaceWhatsApp('56900000000'));expect(enlace.origin).toBe('https://wa.me');expect(enlace.pathname).toBe('/56900000000');expect(enlace.searchParams.get('text')).toContain('Alma Animal')})
   it('mantiene contacto en el carrito y lo oculta durante el pago',()=>{expect(ocultarWhatsApp('/carrito')).toBeFalse();expect(ocultarWhatsApp('/productos/demo')).toBeFalse();expect(ocultarWhatsApp('/pago/17')).toBeTrue();expect(ocultarWhatsApp('/checkout')).toBeTrue();expect(ocultarWhatsApp('/admin/productos')).toBeTrue();expect(ocultarWhatsApp('/contacto')).toBeTrue()})
-  it('consulta el pago sin crear otra orden',async()=>{const clave='almaAnimal_sesion', anterior=sessionStorage.getItem(clave);try{const token=`${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))}.demo`;sessionStorage.setItem(clave,JSON.stringify({id:1,tipoUsuario:'Cliente',token}));spyOn(window,'fetch').and.resolveTo({status:204,ok:true});expect(await consultarEstadoPago(1)).toBeNull();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/pagos/pedidos/1');expect(op.method).toBe('GET')}finally{if(anterior===null)sessionStorage.removeItem(clave);else sessionStorage.setItem(clave,anterior)}})
+  it('consulta el pago sin crear otra orden',async()=>{try{guardarSesion({id:1,tipoUsuario:'Cliente'},Date.now()+3600000);spyOn(window,'fetch').and.resolveTo({status:204,ok:true});expect(await consultarEstadoPago(1)).toBeNull();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/pagos/pedidos/1');expect(op.method).toBe('GET');expect(op.credentials).toBe('include')}finally{limpiarSesionLocal()}})
 })
