@@ -5,7 +5,7 @@ import { obtenerCategoriasGestion, guardarCategoria } from '../../services/categ
 import { crearPedido, leerSolicitud, asegurarSolicitud, retirarSolicitud, recuperarPedido } from '../../services/pedidosService'
 import { actualizarTarifa } from '../../services/enviosService'
 import { crearDescuento } from '../../services/descuentosService'
-import { obtenerProductos, obtenerProductosAdministrativos, guardarProductoConImagenes, actualizarProducto } from '../../services/productosService'
+import { agregarProducto, obtenerProductos, obtenerProductosAdministrativos, guardarProductoConImagenes, actualizarProducto } from '../../services/productosService'
 import { registrarCliente } from '../../services/registroService'
 import { cambiarBloqueoUsuario } from '../../services/usuariosService'
 function sesion(){guardarSesion({id:1,tipoUsuario:'Cliente'},Date.now()+3600000)}
@@ -15,6 +15,15 @@ describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
  it('consulta categorías de gestión con sesión',async()=>{sesion();prepararRespuesta(respuesta([]));await obtenerCategoriasGestion();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/categorias/gestion');expect(op.credentials).toBe('include')})
  it('guarda categoría normalizada',async()=>{sesion();prepararRespuesta(respuesta({id:2},201));await guardarCategoria(null,{nombre:' Juguetes ',orden:'4',activo:true});const op=fetch.calls.mostRecent().args[1];expect(op.method).toBe('POST');expect(JSON.parse(op.body)).toEqual({nombre:'Juguetes',orden:4,activo:true})})
  it('rechaza orden de categoría decimal',()=>{expect(()=>guardarCategoria(null,{nombre:'Juguetes',orden:'1.5',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
+ it('registra accesorio sin volumen ni campos florales',async()=>{
+   sesion();prepararRespuesta(respuesta({tipoProducto:'ACCESORIO',contenidoMl:null,precio:5990,stock:2},201));
+   const p=await agregarProducto({tipoProducto:'ACCESORIO',nombre:'Collar',descripcion:'Demo',precio:5990,stock:2,categoria:'Accesorios',material:'Nylon',tamanio:'M',color:'Azul'});
+   const body=JSON.parse(fetch.calls.mostRecent().args[1].body);
+   expect(body.tipoProducto).toBe('ACCESORIO');expect(body.contenidoMl).toBeNull();expect(body.ingredientes).toBeNull();expect(body.advertencia).toBeNull();expect(body.material).toBe('Nylon');expect(p.contenidoMl).toBeNull();
+ })
+ it('no envía preparado floral sin volumen',async()=>{
+   sesion();await expectAsync(agregarProducto({tipoProducto:'FLORAL',nombre:'Demo',advertencia:'Demo'})).toBeRejectedWithError('Indica el contenido del frasco en ml.');expect(fetch).not.toHaveBeenCalled()
+ })
  it('consulta productos sin token',async()=>{prepararRespuesta(respuesta([]));await obtenerProductos();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/productos');expect(op.headers.Authorization).toBeUndefined();expect(op.credentials).toBe('omit')})
  it('consulta administrativa con cookie sin Bearer',async()=>{sesion();prepararRespuesta(respuesta([]));await obtenerProductosAdministrativos();expect(fetch.calls.mostRecent().args[1].headers.Authorization).toBeUndefined();expect(fetch.calls.mostRecent().args[1].credentials).toBe('include')})
  it('rechaza solicitud protegida sin sesión',async()=>{await expectAsync(solicitarApi('/boletas',{autenticada:true})).toBeRejected();expect(fetch).not.toHaveBeenCalled()})

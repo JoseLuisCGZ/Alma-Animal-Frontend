@@ -32,19 +32,21 @@ function Ficha({ producto }) {
     agregarAlCarrito(producto)
     setMensaje('Producto añadido al carrito.')
   }
-  const campos = [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
+  const floral = producto.tipoProducto !== 'ACCESORIO'
+  const campos = floral ? [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
+    : [['Material',producto.material],['Tamaño',producto.tamanio],['Color',producto.color],['Precauciones y cuidados',producto.advertencia]].filter(([,valor])=>valor?.trim())
   return <>
     <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/productos">Tienda</Link><span aria-hidden="true">/</span><span aria-current="page">{producto.nombre}</span></nav>
     <div className="aa-detail-grid">
       <div className="aa-product-gallery"><div className="aa-detail-media">{imagen ? <img key={rutaFoto} src={rutaFoto} alt={`${producto.nombre} · Foto ${seleccion+1}`} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>{fotos.length>1&&<div className="aa-gallery-thumbs" aria-label="Galería de fotografías">{fotos.map((foto,i)=><button key={foto.id} type="button" aria-label={`Ver fotografía ${i+1}`} aria-pressed={seleccion===i} onClick={()=>{setSeleccion(i);setImagenFallida(false)}}><img src={urlImagen(foto.ruta)} alt="" loading="lazy"/></button>)}</div>}</div>
-      <div className="aa-detail-copy"><EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
+      <div className="aa-detail-copy"><EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl} tipoProducto={producto.tipoProducto}/><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
         <div className="aa-price aa-detail-price"><strong>{formatearCLP(producto.precio)}</strong>{producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}</div>
         <p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>
         <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-primary" disabled={!disponible} onClick={agregar}>{disponible ? 'Añadir al carrito' : 'Sin stock'}</button><Link to="/carrito" className="aa-btn aa-btn-outline">Ver carrito</Link></div>
         <p className="aa-detail-feedback" role="status">{mensaje}</p><p className="aa-hero-note">Tienda en desarrollo. Los pagos reales aún no están habilitados.</p>
       </div>
     </div>
-    <section className="aa-detail-info" aria-label="Información del preparado"><h2>Conoce el preparado</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div><InformacionImportante/></section>
+    {(floral||campos.length>0)&&<section className="aa-detail-info" aria-label="Información del producto"><h2>{floral?'Conoce el preparado':'Características del accesorio'}</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div>{floral&&<InformacionImportante/>}</section>}
     <Link className="aa-text-link" to="/productos">← Volver a la tienda</Link>
   </>
 }

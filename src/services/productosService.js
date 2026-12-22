@@ -7,7 +7,7 @@ export const categoriasProducto = ['Terapia floral', 'Preparados florales', 'Otr
 function normalizarProducto(p) {
   return { ...p, ...(p.imagen ? {imagen: urlImagen(p.imagen)} : {}), precio: Number(p.precio), precioAnterior: p.precioAnterior == null ? null : Number(p.precioAnterior),
     stock: Number(p.stock), stockCritico: p.stockCritico == null ? null : Number(p.stockCritico),
-    contenidoMl: Number(p.contenidoMl), activo: p.activo === true, destacado: p.destacado === true }
+    tipoProducto: p.tipoProducto ?? 'FLORAL', contenidoMl: p.contenidoMl == null ? null : Number(p.contenidoMl), activo: p.activo === true, destacado: p.destacado === true }
 }
 
 function comprobarStockOriginal(valor) {
@@ -22,15 +22,20 @@ function prepararProducto(datos, anterior = {}) {
   const texto = v => v == null ? '' : String(v).trim()
   const opcional = v => texto(v) || null
   const numeroOpcional = v => v == null || v === '' ? null : Number(v)
-  const contenidoMl = Number(p.contenidoMl)
-  if (!Number.isInteger(contenidoMl) || contenidoMl < 1) throw new Error('Indica el contenido del frasco en ml.')
-  if (!texto(p.advertencia)) throw new Error('Debes indicar la advertencia del producto.')
+  const tipoProducto = p.tipoProducto ?? 'FLORAL'
+  if (!['FLORAL','ACCESORIO'].includes(tipoProducto)) throw new Error('Tipo de producto inválido.')
+  const floral = tipoProducto === 'FLORAL'
+  const contenidoMl = floral ? Number(p.contenidoMl) : null
+  if (floral && (!Number.isInteger(contenidoMl) || contenidoMl < 1 || contenidoMl > 2147483647)) throw new Error('Indica el contenido del frasco en ml.')
+  if (floral && !texto(p.advertencia)) throw new Error('Debes indicar la advertencia del producto.')
   return {
     nombre: texto(p.nombre), descripcion: texto(p.descripcion), precio: Number(p.precio),
     precioAnterior: numeroOpcional(p.precioAnterior), descuento: opcional(p.descuento),
     stock: Number(p.stock), stockCritico: numeroOpcional(p.stockCritico), categoria: texto(p.categoria),
-    imagen: opcional(rutaImagen(p.imagen)), proposito: opcional(p.proposito), ingredientes: opcional(p.ingredientes),
-    modoUso: opcional(p.modoUso), advertencia: texto(p.advertencia), contenidoMl,
+    imagen: opcional(rutaImagen(p.imagen)), tipoProducto,
+    proposito: floral ? opcional(p.proposito) : null, ingredientes: floral ? opcional(p.ingredientes) : null,
+    modoUso: floral ? opcional(p.modoUso) : null, advertencia: opcional(p.advertencia), contenidoMl,
+    material: floral ? null : opcional(p.material), tamanio: floral ? null : opcional(p.tamanio), color: floral ? null : opcional(p.color),
     activo: p.activo ?? true, destacado: p.destacado ?? false,
     ...(p.stockOriginal == null ? {} : {stockOriginal: comprobarStockOriginal(p.stockOriginal)})
   }

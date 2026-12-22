@@ -36,7 +36,7 @@ export default function ProductoCard({ producto, onAgregar }) {
         {sinStock ? <span className="aa-stock-label">Agotado</span> : descuento > 0 && <span className="aa-commerce-discount">−{descuento}%</span>}
       </Link>
       <div className="aa-product-body">
-        <EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl}/>
+        <EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl} tipoProducto={producto.tipoProducto}/>
         <h3><Link to={ruta}>{producto.nombre}</Link></h3>
         <p>{producto.descripcion}</p>
         <div className="aa-price">

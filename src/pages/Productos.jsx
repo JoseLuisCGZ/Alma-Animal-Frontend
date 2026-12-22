@@ -68,7 +68,7 @@ export default function Productos({ soloOfertas = false }) {
       <header className="aa-shop-heading"><div className="aa-wrap">
         <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><span aria-current="page">{soloOfertas ? 'Ofertas' : 'Tienda'}</span></nav>
         <span className="aa-eyebrow">Alma Animal · Nuestra tienda</span>
-        <h1>{soloOfertas ? 'Ofertas' : 'Encuentra tu preparado floral'}</h1>
+        <h1>{soloOfertas ? 'Ofertas' : 'Encuentra productos para tus animales'}</h1>
         <p>Explora los productos y consulta su información antes de elegir.</p>
       </div></header>
       <section className="aa-wrap aa-family-catalog">

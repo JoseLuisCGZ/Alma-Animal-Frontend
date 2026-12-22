@@ -23,6 +23,7 @@ describe('Vistas de Alma Animal',()=>{
  })
  it('no ofrece seguimiento antes de entregar al transportista',()=>{render(<SeguimientoBlueExpress pedido={{estado:'En preparación',codigoSeguimiento:'OS-DEMO-123'}}/>);expect(contenedor.querySelector('a')).toBeNull();expect(contenedor.textContent).toContain('OS-DEMO-123')})
  it('no ofrece seguimiento si falta el número de OS',()=>{render(<SeguimientoBlueExpress pedido={{estado:'Enviado',codigoSeguimiento:' '}}/>);expect(contenedor.querySelector('a')).toBeNull();expect(contenedor.textContent).toBe('')})
+ it('un accesorio no muestra volumen en mililitros',()=>{render(<ProductoCard producto={{...producto,nombre:'Collar demo',categoria:'Accesorios',tipoProducto:'ACCESORIO',contenidoMl:null}}/>);expect(contenedor.textContent).toContain('Collar demo');expect(contenedor.textContent).not.toContain(' ml')})
  it('muestra los datos del preparado recibido por props',()=>{render(<ProductoCard producto={producto}/>);expect(contenedor.textContent).toContain('Preparado demo');expect(contenedor.textContent).toContain('30 ml')})
  it('bloquea compra sin stock',()=>{render(<ProductoCard producto={{...producto,stock:0}} onAgregar={()=>{}}/>);expect(contenedor.querySelector('button').disabled).toBeTrue()})
  it('ejecuta la acción de añadir al carrito',()=>{const agregar=jasmine.createSpy('agregar');render(<ProductoCard producto={producto} onAgregar={agregar}/>);act(()=>contenedor.querySelector('button').click());expect(agregar).toHaveBeenCalledWith(producto)})
