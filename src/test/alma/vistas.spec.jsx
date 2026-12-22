@@ -2,6 +2,7 @@ import {act} from 'react'
 import {createRoot} from 'react-dom/client'
 import {MemoryRouter, Routes, Route} from 'react-router-dom'
 import ProductoCard from '../../components/ProductoCard'
+import { SeguimientoBlueExpress } from '../../components/CheckoutPresentacion'
 import Contacto from '../../pages/Contacto'
 import WhatsAppFlotante from '../../components/WhatsAppFlotante'
 import RutaProtegida from '../../components/RutaProtegida'
@@ -16,6 +17,12 @@ describe('Vistas de Alma Animal',()=>{
  beforeEach(()=>{vaciarCarrito();limpiarSesionLocal();contenedor=document.createElement('div');document.body.appendChild(contenedor);root=createRoot(contenedor)})
  afterEach(()=>{act(()=>root.unmount());contenedor.remove();limpiarSesionLocal();vaciarCarrito()})
  function render(vista,ruta='/'){act(()=>root.render(<MemoryRouter initialEntries={[ruta]}>{vista}</MemoryRouter>))}
+ it('muestra el seguimiento de Blue Express con destino oficial fijo',()=>{
+   render(<SeguimientoBlueExpress pedido={{estado:'Enviado',codigoSeguimiento:'OS-DEMO-123'}}/>);
+   const enlace=contenedor.querySelector('a');expect(enlace.getAttribute('href')).toBe('https://www.blue.cl/');expect(enlace.getAttribute('rel')).toContain('noreferrer');expect(contenedor.textContent).toContain('OS-DEMO-123');
+ })
+ it('no ofrece seguimiento antes de entregar al transportista',()=>{render(<SeguimientoBlueExpress pedido={{estado:'En preparación',codigoSeguimiento:'OS-DEMO-123'}}/>);expect(contenedor.querySelector('a')).toBeNull();expect(contenedor.textContent).toContain('OS-DEMO-123')})
+ it('no ofrece seguimiento si falta el número de OS',()=>{render(<SeguimientoBlueExpress pedido={{estado:'Enviado',codigoSeguimiento:' '}}/>);expect(contenedor.querySelector('a')).toBeNull();expect(contenedor.textContent).toBe('')})
  it('muestra los datos del preparado recibido por props',()=>{render(<ProductoCard producto={producto}/>);expect(contenedor.textContent).toContain('Preparado demo');expect(contenedor.textContent).toContain('30 ml')})
  it('bloquea compra sin stock',()=>{render(<ProductoCard producto={{...producto,stock:0}} onAgregar={()=>{}}/>);expect(contenedor.querySelector('button').disabled).toBeTrue()})
  it('ejecuta la acción de añadir al carrito',()=>{const agregar=jasmine.createSpy('agregar');render(<ProductoCard producto={producto} onAgregar={agregar}/>);act(()=>contenedor.querySelector('button').click());expect(agregar).toHaveBeenCalledWith(producto)})

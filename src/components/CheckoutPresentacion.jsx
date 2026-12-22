@@ -230,6 +230,19 @@ export function TotalesCompra({
   )
 }
 
+// Enlace fijo al sitio oficial: no se envían datos del pedido en la URL.
+export function SeguimientoBlueExpress({ pedido }) {
+  const codigo = String(pedido?.codigoSeguimiento ?? '').trim()
+  if (!codigo) return null
+  const despachado = ['Enviado', 'Entregado'].includes(pedido.estado)
+  return (
+    <div>
+      <p><strong>Número de seguimiento (OS):</strong> {codigo}</p>
+      {despachado && <p><a className="aa-btn aa-btn-outline" href="https://www.blue.cl/" target="_blank" rel="noopener noreferrer">Seguir envío en Blue Express</a><br/><small>Ingresa el número de seguimiento en el sitio del transportista.</small></p>}
+    </div>
+  )
+}
+
 export function AvisoPrueba() {
   return (
     <p className="aa-checkout-test">

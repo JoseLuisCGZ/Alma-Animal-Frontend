@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { obtenerSesion, cerrarSesion } from '../services/sesionService'
 import { obtenerMisPedidos } from '../services/pedidosService'
+import { SeguimientoBlueExpress } from '../components/CheckoutPresentacion'
 import { formatearCLP } from '../services/carritoService'
 import '../styles/alma.css'
 
@@ -19,7 +20,7 @@ function Pedido({ pedido:p }) {
       {p.estado==='Pendiente de pago'&&<><p className="aa-message">Este pedido está pendiente de confirmación. Si ya pagaste, verifica el estado antes de realizar otra compra.{p.fechaExpiracion&&<> Vencimiento inicial de la reserva: {fecha(p.fechaExpiracion)}.</>}</p>{import.meta.env.DEV&&<Link to={`/pago/${p.id}`} className="aa-btn aa-btn-primary">Gestionar pago</Link>}</>}
       <h3>Productos</h3><ul className="aa-order-items">{(p.detalles??[]).map((d,i)=><li key={d.id??i}><span>{d.productoNombre} × {d.cantidad}</span><strong>{dinero(d.subtotal??Number(d.precioUnitario)*Number(d.cantidad))}</strong></li>)}</ul>
       <dl className="aa-order-totals"><div><dt>Subtotal</dt><dd>{dinero(p.subtotal)}</dd></div><div><dt>Descuento{p.cupon?` (${p.cupon})`:''}</dt><dd>−{dinero(p.descuento)}</dd></div><div><dt>Despacho</dt><dd>{dinero(p.costoEnvio)}</dd></div><div><dt>Total del pedido</dt><dd>{dinero(p.total)}</dd></div></dl>
-      <h3>Despacho</h3><p>{[p.envioDireccion,p.envioComuna,p.envioRegion].filter(Boolean).join(', ')||'Sin dirección registrada'}</p>{p.codigoSeguimiento&&<p><strong>Código de seguimiento:</strong> {p.codigoSeguimiento}</p>}
+      <h3>Despacho</h3><p>{[p.envioDireccion,p.envioComuna,p.envioRegion].filter(Boolean).join(', ')||'Sin dirección registrada'}</p><SeguimientoBlueExpress pedido={p}/>
     </div></details>
 }
 export default function MiCuenta() {
