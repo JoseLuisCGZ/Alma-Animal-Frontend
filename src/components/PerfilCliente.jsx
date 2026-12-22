@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { regionesComunas } from '../data/regiones'
 import { codigosRegiones, datosDespachoGuardados } from '../utils/datosDespacho'
-import { actualizarPerfil, cambiarClavePerfil } from '../services/perfilService'
+import { actualizarPerfil, cambiarClavePerfil, eliminarCuenta } from '../services/perfilService'
 
 const inicial = s => ({nombre:s.nombre??'',apellidos:s.apellidos??'',telefono:s.telefono??'',...datosDespachoGuardados(s)})
 export function DatosPerfilCliente({sesion}) {
@@ -36,6 +36,32 @@ export function DatosPerfilCliente({sesion}) {
   </section>
 }
 
+function CierreCuentaCliente(){
+  const navigate=useNavigate(),[actual,setActual]=useState(''),[confirmacion,setConfirmacion]=useState(''),[ocupado,setOcupado]=useState(false),[error,setError]=useState('')
+  const bloqueo=useRef(false)
+  async function cerrar(e){
+    e.preventDefault();if(bloqueo.current)return;setError('')
+    if(confirmacion!=='ELIMINAR'||!actual||new TextEncoder().encode(actual).length>72){setError('Confirma con tu contraseña y escribe ELIMINAR.');return}
+    bloqueo.current=true;setOcupado(true)
+    try{await eliminarCuenta(actual,confirmacion);navigate('/',{replace:true})}
+    catch(e){setError(e.message||'No se pudo confirmar el cierre. Si se perdió la conexión, verifica tu acceso antes de repetirlo.')}
+    finally{setActual('');setConfirmacion('');bloqueo.current=false;setOcupado(false)}
+  }
+  return <details className="aa-order"><summary><strong>Eliminar mi cuenta</strong></summary>
+    <div className="aa-order-body"><h3>Cierre definitivo</h3>
+      <p>Se eliminarán tu perfil, dirección guardada, credenciales y vínculos de acceso. Se cerrarán todas tus sesiones. No podrás recuperar el historial desde una cuenta nueva.</p>
+      <p>Los registros de compras, pagos y los datos necesarios asociados a ellos se conservarán según corresponda. Antes del cierre deben estar resueltos todos tus pedidos y pagos.</p>
+      <p>Guarda tus comprobantes antes de continuar. Si utilizas Google y no tienes contraseña, puedes establecerla mediante la recuperación de cuenta.</p>
+      <form className="aa-form" onSubmit={cerrar}><fieldset className="aa-form" disabled={ocupado}>
+        <label htmlFor="cierre-clave">Contraseña actual</label><input id="cierre-clave" type="password" autoComplete="current-password" maxLength={72} required value={actual} onChange={e=>setActual(e.target.value)}/>
+        <label htmlFor="cierre-confirmacion">Escribe ELIMINAR</label><input id="cierre-confirmacion" autoComplete="off" maxLength={20} required value={confirmacion} onChange={e=>setConfirmacion(e.target.value)}/>
+        {error&&<p className="aa-form-error" role="alert">{error}</p>}
+        <button type="submit" className="aa-btn aa-btn-outline" disabled={confirmacion!=='ELIMINAR'||!actual||ocupado}>{ocupado?'Procesando…':'Eliminar cuenta definitivamente'}</button>
+      </fieldset></form>
+    </div>
+  </details>
+}
+
 export function SeguridadPerfilCliente(){
   const navigate=useNavigate(),[actual,setActual]=useState(''),[nueva,setNueva]=useState(''),[repetir,setRepetir]=useState(''),[ocupado,setOcupado]=useState(false),[error,setError]=useState('')
   const bloqueo=useRef(false)
@@ -59,5 +85,6 @@ export function SeguridadPerfilCliente(){
       {error&&<p className="aa-form-error" role="alert">{error}</p>}
       <button type="submit" className="aa-btn aa-btn-primary">{ocupado?'Cambiando…':'Cambiar contraseña'}</button>
     </fieldset></form>
+    <CierreCuentaCliente/>
   </section>
 }

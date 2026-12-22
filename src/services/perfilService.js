@@ -1,5 +1,6 @@
 import { solicitarApi } from './apiService'
 import { obtenerSesion, guardarSesion, limpiarSesionLocal } from './sesionService'
+import { leerSolicitud, retirarSolicitud } from './pedidosService'
 
 export async function actualizarPerfil(datos) {
   const anterior=obtenerSesion()
@@ -17,5 +18,14 @@ export async function cambiarClavePerfil(actual,nueva) {
   if(anterior?.tipoUsuario!=='Cliente')throw new Error('Inicia sesión como cliente.')
   await solicitarApi('/auth/perfil/contrasena',{autenticada:true,method:'POST',body:{actual,nueva}})
   // El servidor ya revocó los tokens y borró la cookie. No emitir otro POST de cierre.
+  if(obtenerSesion()?.id===anterior.id)limpiarSesionLocal()
+}
+
+export async function eliminarCuenta(actual,confirmacion) {
+  const anterior=obtenerSesion()
+  if(anterior?.tipoUsuario!=='Cliente')throw new Error('Inicia sesión como cliente.')
+  if(confirmacion!=='ELIMINAR')throw new Error('Escribe ELIMINAR para confirmar.')
+  await solicitarApi('/auth/perfil/eliminar',{autenticada:true,method:'POST',body:{actual,confirmacion}})
+  retirarSolicitud(anterior.id,leerSolicitud(anterior.id))
   if(obtenerSesion()?.id===anterior.id)limpiarSesionLocal()
 }

@@ -1,4 +1,4 @@
-import { actualizarPerfil, cambiarClavePerfil } from '../../services/perfilService'
+import { actualizarPerfil, cambiarClavePerfil, eliminarCuenta } from '../../services/perfilService'
 import { guardarSesion, obtenerSesion, limpiarSesionLocal } from '../../services/sesionService'
 import { prepararRespuesta } from './fetchCsrfMock'
 const perfil={id:7,tipoUsuario:'Cliente',correo:'demo@example.com',nombre:'Ana',apellidos:'Demo'}
@@ -7,6 +7,19 @@ const respuesta=(datos,status=200)=>Promise.resolve({status,ok:status>=200&&stat
 describe('Perfil propio',()=>{
   beforeEach(()=>{limpiarSesionLocal();guardarSesion(perfil,Date.now()+3600000);spyOn(window,'fetch')})
   afterEach(()=>limpiarSesionLocal())
+  it('cierra cuenta propia con CSRF y sin enviar identificador',async()=>{
+    prepararRespuesta(respuesta(null,204));await eliminarCuenta('clave de prueba','ELIMINAR')
+    const [url,op]=fetch.calls.mostRecent().args
+    expect(url).toContain('/auth/perfil/eliminar');expect(op.method).toBe('POST');expect(op.headers['X-XSRF-TOKEN']).toBe('csrf-demo')
+    expect(JSON.parse(op.body)).toEqual({actual:'clave de prueba',confirmacion:'ELIMINAR'});expect(obtenerSesion()).toBeNull()
+  })
+  it('conflicto por pedidos abiertos mantiene sesion',async()=>{
+    prepararRespuesta(respuesta({error:'Pedidos pendientes'},409));await expectAsync(eliminarCuenta('clave de prueba','ELIMINAR')).toBeRejected()
+    expect(obtenerSesion().id).toBe(7)
+  })
+  it('no envia cierre sin confirmacion explicita',async()=>{
+    await expectAsync(eliminarCuenta('clave de prueba','SI')).toBeRejected();expect(fetch).not.toHaveBeenCalled()
+  })
   it('actualiza únicamente campos permitidos y conserva el vencimiento',async()=>{
     const expira=obtenerSesion().expiraEn
     prepararRespuesta(respuesta({...perfil,...datos}))
