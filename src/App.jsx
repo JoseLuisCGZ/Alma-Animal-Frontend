@@ -22,6 +22,7 @@ import CompraExitosa from './pages/CompraExitosa'
 import CompraFallida from './pages/CompraFallida'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminProductos from './pages/admin/AdminProductos'
+import AdminCategorias from './pages/admin/AdminCategorias'
 import ProductoFormulario from './pages/admin/ProductoFormulario'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 import UsuarioFormulario from './pages/admin/UsuarioFormulario'
@@ -61,6 +62,7 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/mi-cuenta" element={<RutaProtegida><MiCuenta/></RutaProtegida>}/>
   <Route path="/admin" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminDashboard/></RutaProtegida>}/>
   <Route path="/admin/productos" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminProductos/></RutaProtegida>}/>
+  <Route path="/admin/categorias" element={<RutaProtegida rolesPermitidos={ADMIN}><AdminCategorias/></RutaProtegida>}/>
   <Route path="/admin/boletas" element={<RutaProtegida rolesPermitidos={EQUIPO}><AdminBoletas/></RutaProtegida>}/>
   <Route path="/admin/productos/nuevo" element={<RutaProtegida rolesPermitidos={EQUIPO}><ProductoFormulario/></RutaProtegida>}/>
   <Route path="/admin/productos/:id/editar" element={<RutaProtegida rolesPermitidos={EQUIPO}><ProductoFormulario/></RutaProtegida>}/>

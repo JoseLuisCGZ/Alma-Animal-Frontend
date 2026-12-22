@@ -1,6 +1,7 @@
 import { guardarSesion, limpiarSesionLocal } from '../../services/sesionService'
 import { prepararRespuesta } from './fetchCsrfMock'
 import { solicitarApi } from '../../services/apiService'
+import { obtenerCategoriasGestion, guardarCategoria } from '../../services/categoriasService'
 import { crearPedido, leerSolicitud, asegurarSolicitud, retirarSolicitud, recuperarPedido } from '../../services/pedidosService'
 import { actualizarTarifa } from '../../services/enviosService'
 import { crearDescuento } from '../../services/descuentosService'
@@ -11,6 +12,9 @@ function sesion(){guardarSesion({id:1,tipoUsuario:'Cliente'},Date.now()+3600000)
 function respuesta(datos,status=200){return Promise.resolve({status,ok:status>=200&&status<300,json:async()=>datos})}
 describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
  beforeEach(()=>{limpiarSesionLocal();spyOn(window,'fetch')});afterEach(()=>limpiarSesionLocal())
+ it('consulta categorías de gestión con sesión',async()=>{sesion();prepararRespuesta(respuesta([]));await obtenerCategoriasGestion();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/categorias/gestion');expect(op.credentials).toBe('include')})
+ it('guarda categoría normalizada',async()=>{sesion();prepararRespuesta(respuesta({id:2},201));await guardarCategoria(null,{nombre:' Juguetes ',orden:'4',activo:true});const op=fetch.calls.mostRecent().args[1];expect(op.method).toBe('POST');expect(JSON.parse(op.body)).toEqual({nombre:'Juguetes',orden:4,activo:true})})
+ it('rechaza orden de categoría decimal',()=>{expect(()=>guardarCategoria(null,{nombre:'Juguetes',orden:'1.5',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
  it('consulta productos sin token',async()=>{prepararRespuesta(respuesta([]));await obtenerProductos();const [url,op]=fetch.calls.mostRecent().args;expect(url).toContain('/api/v1/productos');expect(op.headers.Authorization).toBeUndefined();expect(op.credentials).toBe('omit')})
  it('consulta administrativa con cookie sin Bearer',async()=>{sesion();prepararRespuesta(respuesta([]));await obtenerProductosAdministrativos();expect(fetch.calls.mostRecent().args[1].headers.Authorization).toBeUndefined();expect(fetch.calls.mostRecent().args[1].credentials).toBe('include')})
  it('rechaza solicitud protegida sin sesión',async()=>{await expectAsync(solicitarApi('/boletas',{autenticada:true})).toBeRejected();expect(fetch).not.toHaveBeenCalled()})

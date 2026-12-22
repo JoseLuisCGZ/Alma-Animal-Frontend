@@ -9,7 +9,7 @@ export default function AdminSidebar() {
   const admin = sesion?.tipoUsuario === 'Administrador'
   const location = useLocation()
   const navigate = useNavigate()
-  const links = [['Resumen','/admin'], ['Productos e inventario','/admin/productos'], ['Pedidos','/admin/boletas'], ['Cupones','/admin?seccion=cupones'], ...(admin ? [['Despachos','/admin?seccion=despachos'], ['Usuarios','/admin/usuarios']] : [])]
+  const links = [['Resumen','/admin'], ['Productos e inventario','/admin/productos'], ['Pedidos','/admin/boletas'], ['Cupones','/admin?seccion=cupones'], ...(admin ? [['Categorías','/admin/categorias'], ['Despachos','/admin?seccion=despachos'], ['Usuarios','/admin/usuarios']] : [])]
   const actual = location.pathname + location.search
   return <aside className="aa-admin-sidebar"><Link to="/admin" className="aa-brand aa-brand--logo aa-admin-brand">
     <LogoAlma className="aa-logo-admin" size={80} />
