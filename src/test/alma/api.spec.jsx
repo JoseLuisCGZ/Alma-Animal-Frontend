@@ -1,7 +1,7 @@
 import { guardarSesion, limpiarSesionLocal } from '../../services/sesionService'
 import { prepararRespuesta } from './fetchCsrfMock'
 import { solicitarApi } from '../../services/apiService'
-import { crearPedido } from '../../services/pedidosService'
+import { crearPedido, leerSolicitud, asegurarSolicitud, retirarSolicitud, recuperarPedido } from '../../services/pedidosService'
 import { actualizarTarifa } from '../../services/enviosService'
 import { crearDescuento } from '../../services/descuentosService'
 import { obtenerProductos, obtenerProductosAdministrativos, guardarProductoConImagenes, actualizarProducto } from '../../services/productosService'
@@ -16,7 +16,23 @@ describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
  it('rechaza solicitud protegida sin sesión',async()=>{await expectAsync(solicitarApi('/boletas',{autenticada:true})).toBeRejected();expect(fetch).not.toHaveBeenCalled()})
  it('propaga 403',async()=>{prepararRespuesta(respuesta({error:'Sin permisos'},403));await expectAsync(solicitarApi('/productos')).toBeRejectedWithError('Sin permisos')})
  it('acepta respuesta 204',async()=>{prepararRespuesta(respuesta(null,204));expect(await solicitarApi('/productos/demo',{method:'DELETE'})).toBeNull()})
- it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();prepararRespuesta(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
+ it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();prepararRespuesta(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '},'5ec16f32-b3d4-4cd6-8a12-ff031cecc99a');const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.solicitudId).toBe('5ec16f32-b3d4-4cd6-8a12-ff031cecc99a');expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
+ it('reutiliza la clave de solicitud hasta recibir el pedido',()=>{
+   sessionStorage.removeItem('almaAnimal_solicitud_9001');sessionStorage.removeItem('almaAnimal_solicitud_9002');
+   try{const clave=asegurarSolicitud(9001);expect(asegurarSolicitud(9001)).toBe(clave);expect(leerSolicitud(9001)).toBe(clave);
+     expect(asegurarSolicitud(9002)).not.toBe(clave);retirarSolicitud(9001,'otra');expect(leerSolicitud(9001)).toBe(clave);
+     retirarSolicitud(9001,clave);expect(leerSolicitud(9001)).toBeNull();expect(asegurarSolicitud(9001)).not.toBe(clave)}
+   finally{sessionStorage.removeItem('almaAnimal_solicitud_9001');sessionStorage.removeItem('almaAnimal_solicitud_9002')}
+ })
+ it('recupera el pedido propio con GET y sin crear otra reserva',async()=>{
+   sesion();prepararRespuesta(respuesta({id:42,usuarioId:1}));
+   const resultado=await recuperarPedido('5ec16f32-b3d4-4cd6-8a12-ff031cecc99a');
+   expect(resultado.id).toBe(42);const [url,op]=fetch.calls.mostRecent().args;
+   expect(url).toContain('/boletas/mias/solicitud/5ec16f32-b3d4-4cd6-8a12-ff031cecc99a');expect(op.method).toBe('GET');expect(op.credentials).toBe('include')
+ })
+ it('rechaza una creación sin clave antes de enviar la solicitud',()=>{
+   expect(()=>crearPedido({},null)).toThrow();expect(fetch).not.toHaveBeenCalled()
+ })
  it('conserva el stock original al editar con imágenes',async()=>{
    sesion();prepararRespuesta(respuesta({id:'demo',stock:25}));
    await guardarProductoConImagenes('demo',{nombre:'Demo',descripcion:'Demo',advertencia:'Demo',contenidoMl:30,precio:12990,stock:25,stockOriginal:17,categoria:'Terapia floral'},[])
