@@ -4,7 +4,7 @@ import { solicitarApi } from '../../services/apiService'
 import { crearPedido } from '../../services/pedidosService'
 import { actualizarTarifa } from '../../services/enviosService'
 import { crearDescuento } from '../../services/descuentosService'
-import { obtenerProductos, obtenerProductosAdministrativos } from '../../services/productosService'
+import { obtenerProductos, obtenerProductosAdministrativos, guardarProductoConImagenes, actualizarProducto } from '../../services/productosService'
 import { registrarCliente } from '../../services/registroService'
 import { cambiarBloqueoUsuario } from '../../services/usuariosService'
 function sesion(){guardarSesion({id:1,tipoUsuario:'Cliente'},Date.now()+3600000)}
@@ -17,6 +17,19 @@ describe('Contratos REST (fetch simulado, no usa MySQL)',()=>{
  it('propaga 403',async()=>{prepararRespuesta(respuesta({error:'Sin permisos'},403));await expectAsync(solicitarApi('/productos')).toBeRejectedWithError('Sin permisos')})
  it('acepta respuesta 204',async()=>{prepararRespuesta(respuesta(null,204));expect(await solicitarApi('/productos/demo',{method:'DELETE'})).toBeNull()})
  it('crea un pedido sin enviar totales calculados por el cliente',async()=>{sesion();prepararRespuesta(respuesta({id:1,estado:'Pendiente de pago'},201));const p=await crearPedido({cliente:{nombre:'Demo',correo:'demo@example.com'},envio:{region:'metropolitana',comuna:'Santiago',direccion:'Demo'},productos:[{id:'demo',cantidad:2,precio:1}],cupon:' bienvenida10 '});const body=JSON.parse(fetch.calls.mostRecent().args[1].body);expect(body.items).toEqual([{productoId:'demo',cantidad:2}]);expect(body.cupon).toBe('BIENVENIDA10');expect(body.total).toBeUndefined();expect(p.estado).toBe('Pendiente de pago')})
+ it('conserva el stock original al editar con imágenes',async()=>{
+   sesion();prepararRespuesta(respuesta({id:'demo',stock:25}));
+   await guardarProductoConImagenes('demo',{nombre:'Demo',descripcion:'Demo',advertencia:'Demo',contenidoMl:30,precio:12990,stock:25,stockOriginal:17,categoria:'Terapia floral'},[])
+   const body=fetch.calls.mostRecent().args[1].body
+   const producto=JSON.parse(await body.get('producto').text())
+   expect(producto.stock).toBe(25);expect(producto.stockOriginal).toBe(17)
+ })
+ it('rechaza edición de imágenes sin referencia de stock',async()=>{
+   sesion();await expectAsync(guardarProductoConImagenes('demo',{stock:25},[])).toBeRejected();expect(fetch).not.toHaveBeenCalled()
+ })
+ it('rechaza ajuste de stock antiguo por la API auxiliar sin referencia',async()=>{
+   sesion();await expectAsync(actualizarProducto('demo',{stock:25})).toBeRejected();expect(fetch).not.toHaveBeenCalled()
+ })
  it('no activa tarifa sin costo',()=>{expect(()=>actualizarTarifa('metropolitana',{costo:'',activo:true})).toThrow();expect(fetch).not.toHaveBeenCalled()})
  it('rechaza tarifa decimal',()=>expect(()=>actualizarTarifa('metropolitana',{costo:3.5,activo:true})).toThrow())
  it('normaliza el cupón',async()=>{sesion();prepararRespuesta(respuesta({id:1},201));await crearDescuento({codigo:' demo10 ',porcentaje:10,activo:true});expect(JSON.parse(fetch.calls.mostRecent().args[1].body).codigo).toBe('DEMO10')})

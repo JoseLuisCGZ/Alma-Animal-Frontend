@@ -10,6 +10,13 @@ function normalizarProducto(p) {
     contenidoMl: Number(p.contenidoMl), activo: p.activo === true, destacado: p.destacado === true }
 }
 
+function comprobarStockOriginal(valor) {
+  if (!Number.isInteger(valor) || valor < 0 || valor > 2147483647) {
+    throw new Error('Vuelve a abrir el formulario para comprobar el stock actual.')
+  }
+  return valor
+}
+
 function prepararProducto(datos, anterior = {}) {
   const p = { ...anterior, ...datos }
   const texto = v => v == null ? '' : String(v).trim()
@@ -24,7 +31,8 @@ function prepararProducto(datos, anterior = {}) {
     stock: Number(p.stock), stockCritico: numeroOpcional(p.stockCritico), categoria: texto(p.categoria),
     imagen: opcional(rutaImagen(p.imagen)), proposito: opcional(p.proposito), ingredientes: opcional(p.ingredientes),
     modoUso: opcional(p.modoUso), advertencia: texto(p.advertencia), contenidoMl,
-    activo: p.activo ?? true, destacado: p.destacado ?? false
+    activo: p.activo ?? true, destacado: p.destacado ?? false,
+    ...(p.stockOriginal == null ? {} : {stockOriginal: comprobarStockOriginal(p.stockOriginal)})
   }
 }
 
@@ -55,9 +63,13 @@ export async function agregarProducto(datos) {
 }
 
 export async function actualizarProducto(id, datos) {
+  // No sustituir una referencia antigua por una lectura reciente si se envía stock.
+  const modificaStock = Object.prototype.hasOwnProperty.call(datos, 'stock')
+  if (modificaStock) comprobarStockOriginal(datos.stockOriginal)
   const anterior = await obtenerProductoAdministrativo(id)
+  const original = comprobarStockOriginal(datos.stockOriginal ?? anterior.stock)
   return normalizarProducto(await solicitarApi(`/productos/${encodeURIComponent(id)}`, {
-    autenticada: true, method: 'PUT', body: prepararProducto(datos, anterior)
+    autenticada: true, method: 'PUT', body: prepararProducto({...datos, stockOriginal: original}, anterior)
   }))
 }
 
@@ -70,7 +82,8 @@ export async function eliminarProducto(id) {
 export async function guardarProductoConImagenes(id, datos, fotos) {
   if (fotos.length > MAX_FOTOS) throw new Error('Puedes guardar hasta cinco fotografías.')
   const form = new FormData()
-  form.append('producto', new Blob([JSON.stringify(prepararProducto({...datos, imagen: null}))], {type:'application/json'}))
+  const stockOriginal = id ? comprobarStockOriginal(datos.stockOriginal) : null
+  form.append('producto', new Blob([JSON.stringify(prepararProducto({...datos, imagen: null, stockOriginal}))], {type:'application/json'}))
   const orden = []
   let indice = 0
   for (const foto of fotos) {
