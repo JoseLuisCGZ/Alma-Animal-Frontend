@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import useCarritoVerificado from '../hooks/useCarritoVerificado'
 import { actualizarCantidad, eliminarDelCarrito, calcularSubtotal, formatearCLP } from '../services/carritoService'
+import { productoIdCarrito } from '../utils/variantesCarrito'
 import '../styles/alma-carrito-lateral.css'
 
 export default function CarritoLateral({ cerrar }) {
@@ -49,11 +50,11 @@ export default function CarritoLateral({ cerrar }) {
           {cargando&&<p role="status">Comprobando disponibilidad…</p>}
           {error&&<p className="aa-form-error" role="alert">{error} Tu carrito se conserva.</p>}
           {(cargando||error?carrito:filas).map(p=><article className="aa-drawer-item" key={p.id}>
-            <Link className="aa-drawer-image" to={`/productos/${encodeURIComponent(p.id)}`} onClick={cerrarParaNavegar} aria-label={`Ver ${p.nombre}`}>
+            <Link className="aa-drawer-image" to={`/productos/${encodeURIComponent(productoIdCarrito(p))}`} onClick={cerrarParaNavegar} aria-label={`Ver ${p.nombre}`}>
               {p.imagen&&!/\/assetsimg\//i.test(p.imagen)?<img src={p.imagen} alt="" onError={e=>{e.currentTarget.hidden=true}}/>:<span>Sin imagen</span>}
             </Link>
             <div className="aa-drawer-info">
-              <Link to={`/productos/${encodeURIComponent(p.id)}`} onClick={cerrarParaNavegar}><strong>{p.nombre}</strong></Link>
+              <Link to={`/productos/${encodeURIComponent(productoIdCarrito(p))}`} onClick={cerrarParaNavegar}><strong>{p.nombre}</strong></Link>
               <small>{formatearCLP(p.precio)} por unidad</small>
               {p.precioCambio&&<small role="status">Precio actualizado según el catálogo.</small>}
               {!cargando&&!error&&!p.disponible&&<p className="aa-form-error" role="status">{p.stock?`Solo hay ${p.stock} unidades disponibles.`:'Producto no disponible.'}</p>}

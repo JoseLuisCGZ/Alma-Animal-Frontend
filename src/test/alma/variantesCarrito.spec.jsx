@@ -1,0 +1,16 @@
+import { agregarAlCarrito, obtenerCarrito, vaciarCarrito, verificarCarrito, actualizarCantidad, eliminarDelCarrito } from '../../services/carritoService'
+import { idVarianteCompra, itemsPedido, claveVariante, productoIdCarrito, nombreDetallePedido } from '../../utils/variantesCarrito'
+const producto={id:'cama',nombre:'Cama',precio:18000,stock:3,activo:true,variantesBorrador:{usaColores:true,usaTallas:true,colores:[{nombre:'Café oscuro',hex:'#635039'},{nombre:'Rojo',hex:'#bc4047'}],tallas:['M'],items:[{color:'Café oscuro',talla:'M',stock:1,activo:true},{color:'Rojo',talla:'M',stock:2,activo:true}]}}
+const cafe={color:'Café oscuro',talla:'M'}, rojo={color:'Rojo',talla:'M'}
+describe('Carrito y checkout por variante',()=>{
+ beforeEach(()=>vaciarCarrito());afterEach(()=>vaciarCarrito())
+ it('no permite añadir una variante sin selección completa',()=>{expect(agregarAlCarrito(producto)).toEqual([]);expect(agregarAlCarrito(producto,{color:'Rojo'})).toEqual([])})
+ it('separa dos combinaciones del mismo producto',()=>{agregarAlCarrito(producto,cafe);agregarAlCarrito(producto,rojo);const c=obtenerCarrito();expect(c.length).toBe(2);expect(c[0].id).not.toBe(c[1].id);expect(productoIdCarrito(c[0])).toBe('cama')})
+ it('respeta el stock individual',()=>{agregarAlCarrito(producto,cafe);agregarAlCarrito(producto,cafe);expect(obtenerCarrito()[0].cantidad).toBe(1)})
+ it('actualiza y elimina la combinación correcta',()=>{agregarAlCarrito(producto,cafe);agregarAlCarrito(producto,rojo);actualizarCantidad(claveVariante('cama','Rojo','M'),2,2);eliminarDelCarrito(claveVariante('cama','Café oscuro','M'));expect(obtenerCarrito().length).toBe(1);expect(obtenerCarrito()[0].cantidad).toBe(2)})
+ it('detecta variante deshabilitada o agotada sin usar stock general',()=>{agregarAlCarrito(producto,cafe);for(const cambio of [{activo:false},{stock:0}]){const p={...producto,variantesBorrador:{...producto.variantesBorrador,items:[{...producto.variantesBorrador.items[0],...cambio},producto.variantesBorrador.items[1]]}};expect(verificarCarrito(obtenerCarrito(),[p])[0].disponible).toBeFalse()}})
+ it('detecta un carrito normal antiguo cuando el producto adquiere variantes',()=>{agregarAlCarrito({...producto,variantesBorrador:null});expect(verificarCarrito(obtenerCarrito(),[producto])[0].disponible).toBeFalse()})
+ it('envía la misma huella SHA-256 de Java con acentos',async()=>{expect(await idVarianteCompra('Café oscuro','M')).toBe('ea3e04de45e42899dcc8c0026619a89ad6135768aad7f3e071f4d21af6409593')})
+ it('envía sólo producto, cantidad y variante, preservando el formato anterior',async()=>{agregarAlCarrito(producto,cafe);agregarAlCarrito({id:'floral',nombre:'Floral',precio:10000,stock:5});const items=await itemsPedido(verificarCarrito(obtenerCarrito(),[producto,{id:'floral',nombre:'Floral',precio:10000,stock:5}]));expect(items).toEqual([{productoId:'cama',cantidad:1,varianteId:await idVarianteCompra('Café oscuro','M')},{productoId:'floral',cantidad:1}])})
+ it('presenta la variante del pedido sin modificar los nombres antiguos',()=>{expect(nombreDetallePedido({productoNombre:'Cama',varianteColor:'Rojo',varianteTalla:'M'})).toBe('Cama (Rojo · M)');expect(nombreDetallePedido({productoNombre:'Floral'})).toBe('Floral')})
+})

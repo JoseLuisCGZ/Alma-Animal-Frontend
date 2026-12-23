@@ -1,0 +1,6 @@
+.aa-variantes-compra{border:1px solid #d8d6e0;border-radius:10px;padding:1rem;margin:1rem 0;background:#faf9fc;color:#25334f}
+.aa-variantes-compra p{margin:.6rem 0}.aa-variantes-opciones{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.aa-variante-opcion{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .75rem;background:#fff;color:#324779;border:1px solid #b3b8c7;border-radius:6px;cursor:pointer;font:inherit}
+.aa-variante-opcion[aria-pressed=true]{border-color:#324779;box-shadow:0 0 0 1px #324779;background:#eef0f7}.aa-variante-opcion:focus-visible{outline:2px solid #324779;outline-offset:2px}
+.aa-variante-muestra{width:20px;height:20px;display:inline-block;border-radius:50%;border:1px solid #777;flex-shrink:0}
+.aa-alerta-variante{display:block;margin:.25rem 0}.aa-alerta-variante .aa-variante-muestra{width:12px;height:12px;margin-right:.35rem;vertical-align:middle}

@@ -37,6 +37,7 @@ function prepararProducto(datos, anterior = {}) {
     modoUso: floral ? opcional(p.modoUso) : null, advertencia: opcional(p.advertencia), contenidoMl,
     material: floral ? null : opcional(p.material), tamanio: floral ? null : opcional(p.tamanio), color: floral ? null : opcional(p.color),
     activo: p.activo ?? true, destacado: p.destacado ?? false,
+    ...(p.variantesBorrador != null ? {variantesBorrador:p.variantesBorrador} : {}),
     ...(Array.isArray(p.caracteristicas)?{caracteristicas:p.caracteristicas.map(v=>({clave:v.clave,valor:v.valor}))}:{}),
     ...(p.stockOriginal == null ? {} : {stockOriginal: comprobarStockOriginal(p.stockOriginal)})
   }

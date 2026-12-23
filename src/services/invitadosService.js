@@ -1,5 +1,6 @@
 import { peticionApi } from './apiTransporte'
 import { obtenerSesion } from './sesionService'
+import { itemsPedido } from '../utils/variantesCarrito'
 const base='/invitados'
 const desafioValido=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{43}$/.test(v)
 const claveValida=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v)
@@ -21,7 +22,7 @@ export async function obtenerPedidoInvitado(id){if(!idInvitadoValido(id))throw n
 export async function recuperarPedidoInvitado(clave){if(!claveValida(clave))throw new Error('Clave de solicitud inválida.');return pedir(`/pedidos/solicitud/${clave}`)}
 export function crearPedidoInvitado(datos,solicitudId){
   if(!claveValida(solicitudId))throw new Error('Clave de solicitud inválida.')
-  return pedir('/pedidos','POST',{clienteNombre:datos.cliente.nombre.trim(),clienteCorreo:datos.cliente.correo.trim(),clienteTelefono:String(datos.cliente.telefono??'').trim()||null,envioRegion:datos.envio.region,envioComuna:datos.envio.comuna,envioDireccion:datos.envio.direccion.trim(),items:datos.productos.map(p=>({productoId:String(p.id),cantidad:Number(p.cantidad)})),cupon:String(datos.cupon??'').trim().toUpperCase()||null,solicitudId})
+  return itemsPedido(datos.productos).then(items=>pedir('/pedidos','POST',{clienteNombre:datos.cliente.nombre.trim(),clienteCorreo:datos.cliente.correo.trim(),clienteTelefono:String(datos.cliente.telefono??'').trim()||null,envioRegion:datos.envio.region,envioComuna:datos.envio.comuna,envioDireccion:datos.envio.direccion.trim(),items,cupon:String(datos.cupon??'').trim().toUpperCase()||null,solicitudId}))
 }
 export async function pagoInvitado(id,accion){
   if(!idInvitadoValido(id)||![undefined,'iniciar','sincronizar','cancelar'].includes(accion))throw new Error('Operación de pago inválida.')

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatearCLP, obtenerCarrito } from '../services/carritoService'
 import EtiquetaFamilia from './EtiquetaFamilia'
+import { productoConVariantes } from '../utils/variantesCarrito'
 import '../styles/alma.css'
 
 export default function ProductoCard({ producto, onAgregar }) {
@@ -13,13 +14,14 @@ export default function ProductoCard({ producto, onAgregar }) {
     const timer = setTimeout(() => setAgregado(false), 1000)
     return () => clearTimeout(timer)
   }, [agregado])
+  const conVariantes=productoConVariantes(producto)
   const sinStock = Number(producto.stock) <= 0
   const imagen = typeof producto.imagen === 'string' && producto.imagen.trim() && !/\/assetsimg\//i.test(producto.imagen) && !imagenFallida
   const descuento = Number(producto.precioAnterior) > Number(producto.precio) && Number(producto.precio) >= 0
     ? Math.floor(100 * (1 - Number(producto.precio) / Number(producto.precioAnterior))) : 0
   const ruta = `/productos/${encodeURIComponent(producto.id)}`
   function agregar() {
-    if (!onAgregar || sinStock) return
+    if (!onAgregar || sinStock || conVariantes) return
     const cantidad = Number(obtenerCarrito().find(p => p.id === producto.id)?.cantidad ?? 0)
     if (cantidad >= Math.min(20, Number(producto.stock))) {
       setAviso('Ya alcanzaste la cantidad disponible para el carrito.')
@@ -44,8 +46,8 @@ export default function ProductoCard({ producto, onAgregar }) {
           {producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}
         </div>
         <div className="aa-product-actions">
-          <Link className="aa-btn aa-btn-outline" to={ruta}>Ver detalle</Link>
-          {onAgregar && <button className="aa-btn aa-btn-primary" type="button" disabled={sinStock || agregado} onClick={agregar}>{sinStock ? 'Sin stock' : agregado ? 'Añadido al carrito' : 'Añadir al carrito'}</button>}
+          <Link className={conVariantes?"aa-btn aa-btn-primary":"aa-btn aa-btn-outline"} to={ruta}>{conVariantes&&!sinStock?'Elegir opciones':'Ver detalle'}</Link>
+          {!conVariantes && onAgregar && <button className="aa-btn aa-btn-primary" type="button" disabled={sinStock || agregado} onClick={agregar}>{sinStock ? 'Sin stock' : agregado ? 'Añadido al carrito' : 'Añadir al carrito'}</button>}
         </div>
         {aviso && <p role="status">{aviso}</p>}
       </div>

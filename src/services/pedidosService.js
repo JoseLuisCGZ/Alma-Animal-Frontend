@@ -1,4 +1,5 @@
 import { solicitarApi } from './apiService'
+import { itemsPedido } from '../utils/variantesCarrito'
 
 export function obtenerPedidos() {
   return solicitarApi('/boletas', { autenticada: true })
@@ -36,6 +37,7 @@ export function recuperarPedido(clave) {
 
 export function crearPedido(datosPedido, solicitudId) {
   if (!claveValida(solicitudId)) throw new Error('Clave de solicitud inválida.')
+  return itemsPedido(datosPedido.productos).then(items=>{
   const cuerpo = {
     clienteNombre: datosPedido.cliente.nombre.trim(),
     clienteCorreo: datosPedido.cliente.correo.trim(),
@@ -43,9 +45,10 @@ export function crearPedido(datosPedido, solicitudId) {
     envioRegion: datosPedido.envio.region,
     envioComuna: datosPedido.envio.comuna,
     envioDireccion: datosPedido.envio.direccion.trim(),
-    items: datosPedido.productos.map(p => ({ productoId: String(p.id), cantidad: Number(p.cantidad) })),
+    items,
     cupon: String(datosPedido.cupon ?? '').trim().toUpperCase() || null,
     solicitudId
   }
   return solicitarApi('/boletas', { autenticada: true, method: 'POST', body: cuerpo })
+  })
 }

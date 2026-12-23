@@ -187,7 +187,7 @@ function GestionPago({ id, usuarioId, retorno }) {
           <details className="aa-checkout-help"><summary>¿Necesitas ayuda con tu pago?</summary><p>Si cerraste Mercado Pago o ya realizaste el pago, puedes comprobar el estado de tu compra aquí.</p><div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('sincronizar')}>Verificar pago</button><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('cancelar')}>Solicitar cancelación</button></div><Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link">Opciones de recuperación</Link></details>
         </>}
       </section>
-      <aside className="aa-form-panel aa-checkout-summary"><h2>Resumen de compra</h2><TotalesCompra pedido={pedido} confirmado={confirmado}/>
+      <aside className="aa-form-panel aa-checkout-summary"><h2>Resumen de compra</h2><ul className="aa-order-items">{(pedido.detalles??[]).map((d,i)=><li key={d.id??i}><span>{d.productoNombre}{(d.varianteColor||d.varianteTalla)&&` (${[d.varianteColor,d.varianteTalla].filter(Boolean).join(' · ')})`} × {d.cantidad}</span><strong>{dinero(d.subtotal)}</strong></li>)}</ul><TotalesCompra pedido={pedido} confirmado={confirmado}/>
         {!confirmado&&!cancelado&&!verificandoRetorno&&!pago&&!consultaIncierta&&<button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado||fallido||pedido.estado!==pendiente||esperando} onClick={pagar}>{ocupado==='iniciar'?'Preparando…':`Pagar ${dinero(pedido.total)} →`}</button>}
         {confirmado?<>
           <Link to="/productos" className="aa-btn aa-btn-primary aa-checkout-pay" style={{gap:'10px',alignItems:'center'}}>

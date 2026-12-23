@@ -6,6 +6,9 @@ import { obtenerProductoPorId } from '../services/productosService'
 import { obtenerGaleria, urlImagen } from '../services/imagenesProductoService'
 import { agregarAlCarrito, obtenerCarrito, formatearCLP } from '../services/carritoService'
 import EtiquetaFamilia from '../components/EtiquetaFamilia'
+import SelectorVariantesCompra from '../components/SelectorVariantesCompra'
+import { tieneVariantes } from '../utils/variantesBorrador'
+import { seleccionVariante, claveVariante } from '../utils/variantesCarrito'
 import { InformacionImportante } from '../components/GuiaFormulas'
 import '../styles/alma.css'
 
@@ -22,15 +25,20 @@ function Ficha({ producto }) {
   const rutaFoto = urlImagen(fotos[seleccion]?.ruta)
   const [mensaje, setMensaje] = useState('')
   const imagen = typeof rutaFoto === 'string' && rutaFoto.trim() && !/\/assetsimg\//i.test(rutaFoto) && !imagenFallida
-  const disponible = Number(producto.stock) > 0 && producto.activo !== false
+  const conVariantes=tieneVariantes(producto.variantesBorrador)
+  const [opcion,setOpcion]=useState(null)
+  const variante=seleccionVariante(producto,opcion)
+  const stock=conVariantes?(variante?.stock??0):producto.stock
+  const disponible = Number(stock) > 0 && producto.activo !== false
   function agregar() {
-    const cantidad = Number(obtenerCarrito().find(p => p.id === producto.id)?.cantidad ?? 0)
-    if (!disponible || cantidad >= Math.min(20, producto.stock)) {
-      setMensaje('Ya tienes la cantidad máxima disponible para este producto en el carrito.')
+    const clave=variante?claveVariante(String(producto.id),variante.color,variante.talla):producto.id
+    const cantidad = Number(obtenerCarrito().find(p => p.id === clave)?.cantidad ?? 0)
+    if (!disponible || cantidad >= Math.min(20, stock)) {
+      setMensaje('Selecciona una combinación disponible o revisa la cantidad en el carrito.')
       return
     }
-    agregarAlCarrito(producto)
-    setMensaje('Producto añadido al carrito.')
+    const resultado=agregarAlCarrito(producto,conVariantes?opcion:null)
+    setMensaje((resultado.find(p=>p.id===clave)?.cantidad??0)>cantidad?'Producto añadido al carrito.':'No se pudo añadir el producto.')
   }
   const floral = producto.tipoProducto !== 'ACCESORIO'
   const camposBase = floral ? [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
@@ -43,8 +51,8 @@ function Ficha({ producto }) {
       <div className="aa-product-gallery"><div className="aa-detail-media">{imagen ? <img key={rutaFoto} src={rutaFoto} alt={`${producto.nombre} · Foto ${seleccion+1}`} onError={() => setImagenFallida(true)}/> : <span className="aa-image-placeholder">Fotografía del producto próximamente</span>}</div>{fotos.length>1&&<div className="aa-gallery-thumbs" aria-label="Galería de fotografías">{fotos.map((foto,i)=><button key={foto.id} type="button" aria-label={`Ver fotografía ${i+1}`} aria-pressed={seleccion===i} onClick={()=>{setSeleccion(i);setImagenFallida(false)}}><img src={urlImagen(foto.ruta)} alt="" loading="lazy"/></button>)}</div>}</div>
       <div className="aa-detail-copy"><EtiquetaFamilia categoria={producto.categoria} contenidoMl={producto.contenidoMl} tipoProducto={producto.tipoProducto}/><h1>{producto.nombre}</h1><p className="aa-detail-description">{producto.descripcion}</p>
         <div className="aa-price aa-detail-price"><strong>{formatearCLP(producto.precio)}</strong>{producto.precioAnterior > producto.precio && <del>{formatearCLP(producto.precioAnterior)}</del>}</div>
-        <p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>
-        <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-primary" disabled={!disponible} onClick={agregar}>{disponible ? 'Añadir al carrito' : 'Sin stock'}</button><Link to="/carrito" className="aa-btn aa-btn-outline">Ver carrito</Link></div>
+        {conVariantes?<SelectorVariantesCompra config={producto.variantesBorrador} onSeleccion={v=>{setOpcion(v);setMensaje('')}}/>:<p className="aa-availability">{disponible ? 'Disponible' : 'Agotado'}</p>}
+        <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-primary" disabled={!disponible} onClick={agregar}>{disponible?'Añadir al carrito':conVariantes&&!variante?'Selecciona una variante':'Sin stock'}</button><Link to="/carrito" className="aa-btn aa-btn-outline">Ver carrito</Link></div>
         <p className="aa-detail-feedback" role="status">{mensaje}</p><p className="aa-hero-note">Tienda en desarrollo. Los pagos reales aún no están habilitados.</p>
       </div>
     </div>

@@ -8,11 +8,14 @@ import { obtenerGaleria } from '../../services/imagenesProductoService'
 import SelectorImagenes from '../../components/SelectorImagenes'
 import SelectorSubcategoria from '../../components/SelectorSubcategoria'
 import { CamposCaracteristicas } from '../../components/CaracteristicasCatalogo'
+import VariantesBorrador from '../../components/VariantesBorrador'
+import SelectorVariantesCompra from '../../components/SelectorVariantesCompra'
+import { vacioVariantes, tieneVariantes, prepararVariantes, stockVariantes } from '../../utils/variantesBorrador'
 import { valoresParaCategoria } from '../../utils/caracteristicas'
 import { confirmarOperacion } from '../../components/ModalConfirmacion'
 import { gruposProducto, grupoInicialProducto, tipoDeGrupo, subcategoriasProducto, categoriaCompatible, cambiarGrupoProducto } from '../../utils/gruposProducto'
 
-const inicial = {grupo:'FLORAL',tipoProducto:'FLORAL',caracteristicas:[],material:'',tamanio:'',color:'',nombre:'',descripcion:'',precio:'',precioAnterior:'',descuento:'',stock:'',stockCritico:'3',categoria:'',imagen:'',proposito:'',ingredientes:'',modoUso:'',advertencia:'',contenidoMl:'',activo:true,destacado:false}
+const inicial = {grupo:'FLORAL',tipoProducto:'FLORAL',variantesBorrador:vacioVariantes(),caracteristicas:[],material:'',tamanio:'',color:'',nombre:'',descripcion:'',precio:'',precioAnterior:'',descuento:'',stock:'',stockCritico:'3',categoria:'',imagen:'',proposito:'',ingredientes:'',modoUso:'',advertencia:'',contenidoMl:'',activo:true,destacado:false}
 
 export default function ProductoFormulario(){
   const {id}=useParams(), navigate=useNavigate()
@@ -30,6 +33,7 @@ export default function ProductoFormulario(){
     return()=>{vivo=false}
   },[id])
   const floral=f.tipoProducto==='FLORAL'
+  const conVariantes=tieneVariantes(f.variantesBorrador)
   const opciones=subcategoriasProducto(categorias,f.grupo,id?f.categoria:'')
   const incompatible=Boolean(f.categoria&&!categoriaCompatible(categorias,f.grupo,f.categoria,false))
   const cambioTipo=Boolean(id&&original&&f.tipoProducto!==original.tipoProducto)
@@ -45,7 +49,7 @@ export default function ProductoFormulario(){
       if(!puedeCambiarTipo)return
       if(!await confirmarOperacion({titulo:'¿Cambiar el tipo de producto?',mensaje:'Se limpiarán los campos específicos de la ficha anterior. El servidor comprobará que el producto esté desactivado y no tenga historial de pedidos.',accion:'Cambiar tipo',peligro:true}))return
     }
-    setError('');setF(a=>{const nuevo={...cambiarGrupoProducto(a,grupo),caracteristicas:[]};return id&&tipo!==original?.tipoProducto?{...nuevo,activo:false,destacado:false}:nuevo})
+    setError('');setF(a=>{const nuevo={...cambiarGrupoProducto(a,grupo),caracteristicas:[],...(tipo==='FLORAL'?{variantesBorrador:vacioVariantes()}: {})};return id&&tipo!==original?.tipoProducto?{...nuevo,activo:false,destacado:false}:nuevo})
   }
   async function guardar(e){
     e.preventDefault();if(bloqueo.current||!listo)return
@@ -56,7 +60,9 @@ export default function ProductoFormulario(){
       if(!categoriaCompatible(categorias,f.grupo,f.categoria,f.activo))throw new Error('Selecciona una subcategoría compatible con el grupo del producto y activa si lo vas a publicar.')
       if(f.precioAnterior!==''&&Number(f.precioAnterior)<Number(f.precio))throw new Error('El precio anterior no puede ser inferior al actual.')
       const {grupo,...producto}=f
-      const datos={...producto,caracteristicas:valoresParaCategoria(esquema,f.caracteristicas),stock:Number(f.stock),precio:Number(f.precio),contenidoMl:floral?Number(f.contenidoMl):null,destacado:f.activo&&f.destacado}
+      const variantesBorrador=prepararVariantes(f.variantesBorrador)
+      if(conVariantes&&f.activo)throw new Error('Guarda el producto con variantes desactivado de la tienda.')
+      const datos={...producto,variantesBorrador,caracteristicas:valoresParaCategoria(esquema,f.caracteristicas),stock:conVariantes?stockVariantes(variantesBorrador):Number(f.stock),precio:Number(f.precio),contenidoMl:floral?Number(f.contenidoMl):null,destacado:f.activo&&f.destacado}
       await guardarProductoConImagenes(id,datos,fotos);navigate('/admin/productos')
     }catch(e){setError(e.message)}finally{bloqueo.current=false;setGuardando(false)}
   }
@@ -85,8 +91,10 @@ export default function ProductoFormulario(){
       {area('descripcion','Descripción',500,true)}
       {floral?<>{area('proposito','Propósito')}{area('ingredientes','Ingredientes')}{area('modoUso','Modo de uso')}{area('advertencia','Advertencias',2000,true)}</>:<><div className="aa-admin-formgrid">{campo('material','Material (opcional)',{maxLength:120})}{campo('tamanio','Tamaño (opcional)',{maxLength:120})}</div>{area('advertencia','Precauciones y cuidados (opcional)')}{f.color&&<p className="aa-admin-note">Color descriptivo anterior: {f.color}. Se conserva hasta incorporar las variantes de compra.</p>}</>}
       <CamposCaracteristicas esquema={esquema} valor={f.caracteristicas} onChange={v=>cambiar('caracteristicas',v)}/>
-      <h2>Precio e inventario</h2><div className="aa-admin-formgrid">{campo('precio','Precio (CLP)',{type:'number',min:0,max:9999999999,step:1,required:true})}{campo('precioAnterior','Precio anterior (opcional)',{type:'number',min:0,max:9999999999,step:1})}{campo('descuento','Etiqueta de oferta (opcional)',{maxLength:20})}{campo('stock','Stock disponible',{type:'number',min:0,max:2147483647,step:1,required:true})}{campo('stockCritico','Alerta de stock bajo',{type:'number',min:0,max:2147483647,step:1})}</div>
-      <label className="aa-admin-check"><input type="checkbox" disabled={cambioTipo} checked={f.activo} onChange={e=>{cambiar('activo',e.target.checked);if(!e.target.checked)cambiar('destacado',false)}}/> Visible en la tienda</label>
+      {!floral&&<VariantesBorrador valor={f.variantesBorrador} bloqueado={!!id&&original?.activo!==false} onChange={v=>setF(a=>({...a,variantesBorrador:v,...(tieneVariantes(v)?{activo:false,destacado:false}: {})}))}/>}
+      {conVariantes&&<SelectorVariantesCompra key={JSON.stringify([f.variantesBorrador.colores,f.variantesBorrador.tallas,f.variantesBorrador.items.map(i=>[i.color,i.talla,i.activo])])} config={f.variantesBorrador} vistaPrevia/>}
+      <h2>Precio e inventario</h2><div className="aa-admin-formgrid">{campo('precio','Precio (CLP)',{type:'number',min:0,max:9999999999,step:1,required:true})}{campo('precioAnterior','Precio anterior (opcional)',{type:'number',min:0,max:9999999999,step:1})}{campo('descuento','Etiqueta de oferta (opcional)',{maxLength:20})}{conVariantes?<label>Stock disponible (suma de variantes)<input readOnly value={stockVariantes(f.variantesBorrador)}/></label>:campo('stock','Stock disponible',{type:'number',min:0,max:2147483647,step:1,required:true})}{campo('stockCritico',conVariantes?'Alerta de stock bajo por combinación':'Alerta de stock bajo',{type:'number',min:0,max:2147483647,step:1})}</div>
+      <label className="aa-admin-check"><input type="checkbox" disabled={cambioTipo||conVariantes} checked={f.activo} onChange={e=>{cambiar('activo',e.target.checked);if(!e.target.checked)cambiar('destacado',false)}}/> Visible en la tienda</label>
       {cambioTipo&&<p className="aa-admin-note">Guarda el cambio con el producto desactivado. Después podrás reactivarlo.</p>}
       <label className="aa-admin-check"><input type="checkbox" disabled={!f.activo} checked={f.destacado} onChange={e=>cambiar('destacado',e.target.checked)}/> Destacar en la portada</label>
       <p className="aa-admin-note">El stock corresponde a unidades disponibles, sin las ya reservadas. {id&&<>Al abrir este formulario había {f.stockOriginal} unidades. Si el stock cambia, vuelve a abrir el producto antes de guardar.</>}</p>
