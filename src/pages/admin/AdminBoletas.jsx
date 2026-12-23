@@ -1,3 +1,4 @@
+import { confirmarOperacion } from '../../components/ModalConfirmacion'
 import { useState } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import { obtenerSesion } from '../../services/sesionService'
@@ -17,7 +18,7 @@ function Pedido({p,admin,recargar}) {
       {p.estado==='Pendiente de pago'&&<p>Reserva hasta: {fecha(p.fechaExpiracion)}. No existe pago confirmado.</p>}
       <div className="aa-admin-actions">
         {['En preparación','Enviado'].includes(p.estado)&&<form onSubmit={e=>{e.preventDefault();ejecutar(()=>actualizarSeguimiento(p.id,codigo))}}><label>Número de seguimiento (OS)<input required maxLength={100} value={codigo} onChange={e=>setCodigo(e.target.value)}/></label><button className="aa-admin-secondary" disabled={ocupado}>Guardar seguimiento</button></form>}
-        {puedeCambiar&&<button className="aa-admin-secondary" disabled={ocupado||(estado==='Enviado'&&!p.codigoSeguimiento)} onClick={()=>{if(window.confirm(`¿Cambiar estado a ${estado}?`))ejecutar(()=>cambiarEstadoBoleta(p.id,estado))}}>{estado==='Cancelado'?'Cancelar reserva':`Marcar ${estado.toLowerCase()}`}</button>}
+        {puedeCambiar&&<button className="aa-admin-secondary" disabled={ocupado||(estado==='Enviado'&&!p.codigoSeguimiento)} onClick={async()=>{if(await confirmarOperacion({titulo:estado==='Cancelado'?'¿Cancelar reserva?':'¿Cambiar estado del pedido?',mensaje:`El pedido #${p.id} pasará a ${estado}.`,accion:estado==='Cancelado'?'Cancelar reserva':'Confirmar cambio',peligro:estado==='Cancelado'}))ejecutar(()=>cambiarEstadoBoleta(p.id,estado))}}>{estado==='Cancelado'?'Cancelar reserva':`Marcar ${estado.toLowerCase()}`}</button>}
       </div>
       {error&&<p className="aa-admin-error" role="alert">{error}</p>}
     </div></details>

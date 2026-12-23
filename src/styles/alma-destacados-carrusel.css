@@ -1,0 +1,23 @@
+/* Carrusel de portada: fotos completas y controles laterales, sin barra visible. */
+.aa-home .aa-destacados-carrusel { position:relative; min-width:0; }
+.aa-home .aa-destacados-pista { display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 32px)/3); gap:16px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; padding:4px 0 12px; margin:0; }
+.aa-home .aa-destacados-pista::-webkit-scrollbar { display:none; }
+.aa-home .aa-destacados-slide { min-width:0; scroll-snap-align:start; }
+.aa-home .aa-destacados-slide .aa-product-card { height:100%; display:flex; flex-direction:column; padding:8px; }
+.aa-home .aa-destacados-slide .aa-product-media { position:relative; width:100%; aspect-ratio:1 / 1; height:auto; min-height:0; flex:none; }
+.aa-home .aa-destacados-slide .aa-product-media img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; }
+/* No ampliar las fotos de portada al pasar el cursor: mantener la imagen completa. */
+.aa-home .aa-destacados-slide .aa-product-card:hover .aa-product-media img { transform:none; }
+.aa-home .aa-destacados-slide .aa-product-body { padding:10px 5px 4px; gap:7px; flex:1; display:flex; flex-direction:column; }
+.aa-home .aa-destacados-slide .aa-product-body p:not([role]) { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.8rem; margin:0; }
+.aa-home .aa-destacados-slide .aa-product-body h3 { font-size:.95rem; }
+.aa-home .aa-destacados-slide .aa-price { margin-top:auto; }
+.aa-home .aa-destacados-slide .aa-product-actions { display:grid; gap:5px; }
+.aa-home .aa-destacados-slide .aa-product-actions .aa-btn { min-height:40px; font-size:.82rem; padding:7px; }
+.aa-home .aa-destacados-flecha { position:absolute; top:50%; transform:translateY(-50%); z-index:2; display:grid; place-items:center; width:46px; height:46px; padding:0 0 3px; border:1px solid #c5cbda; border-radius:50%; background:white; color:#344a80; font:400 2rem/1 system-ui,sans-serif; box-shadow:0 3px 12px #25385b26; cursor:pointer; }
+.aa-home .aa-destacados-anterior { left:-16px; }
+.aa-home .aa-destacados-siguiente { right:-16px; }
+.aa-home .aa-destacados-flecha:hover { background:#eef1f8; }
+.aa-home .aa-destacados-pista:focus-visible,.aa-home .aa-destacados-flecha:focus-visible { outline:2px solid #344a80; outline-offset:-2px; }
+@media(max-width:850px){.aa-home .aa-destacados-pista{grid-auto-columns:calc((100% - 16px)/2)}.aa-home .aa-destacados-anterior{left:-8px}.aa-home .aa-destacados-siguiente{right:-8px}}
+@media(max-width:540px){.aa-home .aa-destacados-pista{grid-auto-columns:82%;gap:12px}.aa-home .aa-destacados-flecha{width:44px;height:44px}}

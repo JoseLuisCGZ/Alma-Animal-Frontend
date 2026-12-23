@@ -1,3 +1,4 @@
+import { confirmarOperacion } from '../../components/ModalConfirmacion'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import MiniaturaProducto from '../../components/MiniaturaProducto'
@@ -10,7 +11,7 @@ export default function AdminProductos() {
   const [busqueda,setBusqueda]=useState(''),[filtro,setFiltro]=useState('todos'),[ocupado,setOcupado]=useState(false),[mensaje,setMensaje]=useState('')
   const productos=(datos??[]).filter(p=>`${p.nombre} ${p.codigo} ${p.categoria}`.toLowerCase().includes(busqueda.toLowerCase())&&(filtro==='todos'||(filtro==='activos'&&p.activo)||(filtro==='inactivos'&&!p.activo)||(filtro==='bajos'&&p.activo&&p.stockCritico!=null&&p.stock<=p.stockCritico)))
   async function desactivar(p) {
-    if(ocupado||!window.confirm(`¿Desactivar ${p.nombre}? Se conservará su historial.`))return
+    if(ocupado||!(await confirmarOperacion({titulo:'¿Desactivar producto?',mensaje:`${p.nombre} dejará de estar disponible en la tienda. Se conservará su historial.`,accion:'Desactivar producto',peligro:true})))return
     setOcupado(true);setMensaje('')
     try{await eliminarProducto(p.id);await recargar()}catch(e){setMensaje(e.message)}finally{setOcupado(false)}
   }

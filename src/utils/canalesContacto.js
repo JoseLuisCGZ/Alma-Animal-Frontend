@@ -8,6 +8,6 @@ export function crearEnlaceWhatsApp(numero) {
 }
 
 export function ocultarWhatsApp(pathname) {
-  const rutas = ['/admin', '/checkout', '/pago', '/compra-exitosa', '/compra-fallida', '/contacto']
+  const rutas = ['/admin', '/checkout', '/pago', '/pedidos-invitado', '/compra-exitosa', '/compra-fallida', '/contacto', '/login', '/registro', '/recuperar-cuenta', '/confirmar-cuenta']
   return rutas.some(ruta => pathname === ruta || pathname.startsWith(`${ruta}/`))
 }

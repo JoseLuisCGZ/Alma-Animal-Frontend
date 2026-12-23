@@ -1,0 +1,47 @@
+/* Navegacion publica: inicio destacado y acceso de cuenta contextual. */
+.aa-commerce-header .aa-commerce-home-link {
+  display:flex; align-items:center; justify-content:center; flex:none;
+  min-height:52px; min-width:112px; padding:0 22px;
+  background:#40578e; color:#fff; font-size:.91rem; font-weight:750;
+  text-decoration:none; letter-spacing:.045em; text-transform:uppercase;
+}
+.aa-commerce-header .aa-commerce-home-link:hover { background:#4e659c; color:#fff; }
+.aa-commerce-header .aa-commerce-home-link[aria-current="page"] { box-shadow:inset 0 -3px #ddd0b8; }
+.aa-commerce-header .aa-nav-account { position:relative; flex:none; min-width:0; }
+.aa-commerce-header .aa-nav-account-trigger {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  border:0; background:transparent; color:#344a80; font:inherit;
+  font-size:.78rem; font-weight:650; cursor:pointer; padding:6px 4px;
+  min-height:44px; max-width:148px;
+}
+.aa-commerce-header .aa-nav-account-trigger span { max-width:118px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.aa-commerce-header .aa-nav-account-trigger.aa-commerce-mini-account { flex-direction:row; color:#fff; gap:6px; padding:6px; }
+.aa-commerce-header .aa-nav-account-trigger[aria-expanded="true"] { text-decoration:underline; text-underline-offset:4px; }
+.aa-commerce-header .aa-nav-account-panel {
+  position:absolute; right:0; top:calc(100% + 5px); width:min(252px,calc(100vw - 32px));
+  background:#fff; color:#252d40; border:1px solid #d4d0df; border-radius:10px;
+  box-shadow:0 12px 32px #252d402b; z-index:50; padding:10px; display:grid; gap:3px;
+  max-height:min(65dvh,400px); overflow:auto; overscroll-behavior:contain;
+}
+.aa-commerce-header .aa-nav-account-panel a, .aa-commerce-header .aa-nav-account-panel button {
+  display:block; text-align:left; text-decoration:none; color:#344a80; background:transparent;
+  border:0; border-radius:6px; font:inherit; font-size:.89rem; font-weight:600;
+  padding:10px 12px; min-height:42px; white-space:normal; overflow-wrap:anywhere; cursor:pointer;
+}
+.aa-commerce-header .aa-nav-account-panel a:hover, .aa-commerce-header .aa-nav-account-panel button:hover { background:#f0edf7; }
+.aa-commerce-header .aa-nav-account-panel :focus-visible { outline:2px solid #344a80; outline-offset:-2px; }
+.aa-commerce-header .aa-nav-account-panel .aa-nav-account-logout { color:#a32832; background:#fcebec; margin-top:5px; }
+.aa-commerce-header .aa-nav-account-panel .aa-nav-account-logout:hover { background:#f7d5d8; }
+.aa-commerce-header .aa-nav-account-panel .aa-nav-account-logout:disabled { opacity:.6; cursor:wait; }
+.aa-commerce-header .aa-nav-account-greeting { margin:0 0 3px; padding:8px 12px; font-weight:700; overflow-wrap:anywhere; border-bottom:1px solid #ded9e8; }
+.aa-commerce-header .aa-nav-account-panel .aa-nav-account-guest { border-top:1px solid #ded9e8; margin-top:4px; }
+.aa-commerce-header .aa-nav-account-error { color:#a32832; padding:6px 12px; margin:0; font-size:.8rem; overflow-wrap:anywhere; }
+@media(max-width:850px) {
+  .aa-commerce-header .aa-commerce-home-link { min-height:44px; min-width:82px; padding:0 12px; }
+  .aa-commerce-header .aa-nav-account-trigger span { display:none; }
+  .aa-commerce-header .aa-nav-account-trigger { min-width:44px; padding:6px; }
+  .aa-commerce-header .aa-nav-account-trigger.aa-commerce-mini-account { justify-content:center; }
+}
+@media(max-width:360px) {
+  .aa-commerce-header .aa-commerce-home-link { min-width:68px; padding:0 8px; font-size:.8rem; }
+}

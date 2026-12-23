@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { obtenerSesion, cerrarSesion } from '../services/sesionService'
@@ -29,7 +29,10 @@ export default function MiCuenta() {
   const [sesion,setSesion]=useState(obtenerSesion)
   const [resultado,setResultado]=useState({id:null,pedidos:[],error:''})
   const [intento,setIntento]=useState(0)
-  const [seccion,setSeccion]=useState('datos')
+  const [parametros,setParametros]=useSearchParams()
+  const solicitada=parametros.get('seccion')
+  const seccion=['seguridad','pedidos'].includes(solicitada)?solicitada:'datos'
+  function setSeccion(valor){setParametros(actual=>{const siguiente=new URLSearchParams(actual);if(valor==='datos')siguiente.delete('seccion');else siguiente.set('seccion',valor);return siguiente},{replace:true})}
   const [filtro,setFiltro]=useState('')
   const id=sesion?.id
   const cliente=sesion?.tipoUsuario==='Cliente'
@@ -40,7 +43,7 @@ export default function MiCuenta() {
     obtenerMisPedidos().then(pedidos=>{if(vigente)setResultado({id,pedidos,error:''})}).catch(err=>{if(vigente)setResultado({id,pedidos:[],error:err.message||'No se pudieron consultar los pedidos.'})})
     return()=>{vigente=false}
   },[id,cliente,intento])
-  useEffect(()=>{setSeccion('datos');setFiltro('')},[id])
+  useEffect(()=>{setFiltro('')},[id])
   if(!sesion)return <Navigate to="/login" replace/>
   const perfil=[['Nombre',`${sesion.nombre??''} ${sesion.apellidos??''}`.trim()],['Correo electrónico',sesion.correo],['Tipo de cuenta',sesion.tipoUsuario],['Teléfono',sesion.telefono],['Dirección',[sesion.direccion,sesion.comuna,sesion.region].filter(Boolean).join(', ')]]
   const visibles=resultado.pedidos.filter(p=>!filtro||p.estado===filtro).slice().sort((a,b)=>Number(b.id)-Number(a.id))

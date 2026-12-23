@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import ProductoCard from './ProductoCard'
+import DestacadosInicioCarrusel from './DestacadosInicioCarrusel'
 import { obtenerProductos } from '../services/productosService'
-import { agregarAlCarrito } from '../services/carritoService'
 
 export function seleccionarDestacados(productos) {
-  return productos.filter(p => p.activo === true && p.stock > 0)
-    .sort((a,b) => Number(b.destacado) - Number(a.destacado) || a.nombre.localeCompare(b.nombre, 'es-CL'))
-    .slice(0, 3)
+  const ordenados = productos.filter(p => p.activo === true && Number(p.stock) > 0)
+    .sort((a,b) => Number(b.destacado === true) - Number(a.destacado === true) || String(a.nombre ?? '').localeCompare(String(b.nombre ?? ''), 'es-CL') || String(a.id ?? '').localeCompare(String(b.id ?? '')))
+  const categorias = new Set()
+  return ordenados.filter(p => {
+    const clave = String(p.categoria ?? '').trim().normalize('NFC').toLocaleLowerCase('es-CL')
+    if (categorias.has(clave)) return false
+    categorias.add(clave)
+    return true
+  })
 }
 
 export default function DestacadosInicio() {
@@ -26,6 +31,6 @@ export default function DestacadosInicio() {
     <p>Conoce una selección de productos disponibles. Revisa su ficha e información antes de elegir.</p>
     {estado === 'cargando' && <p role="status">Cargando productos…</p>}
     {estado === 'error' && <div className="aa-message" role="alert"><p>No pudimos cargar los productos en este momento.</p><button type="button" className="aa-btn aa-btn-outline" onClick={() => {setEstado('cargando'); setIntento(n=>n+1)}}>Reintentar</button></div>}
-    {estado === 'listo' && (productos.length ? <div className="row g-3 g-lg-4 aa-destacados-grid">{productos.map(p => <div key={p.id} className="col-12 col-sm-6 col-lg-4"><ProductoCard producto={p} onAgregar={agregarAlCarrito}/></div>)}</div> : <p className="aa-message">No hay productos disponibles en este momento. Puedes consultar el catálogo.</p>)}
+    {estado === 'listo' && (productos.length ? <DestacadosInicioCarrusel productos={productos}/> : <p className="aa-message">No hay productos disponibles en este momento. Puedes consultar el catálogo.</p>)}
   </section>
 }

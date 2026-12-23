@@ -1,0 +1,20 @@
+/* Correcciones de interfaz QA; cargado también en administración. */
+.aa-auth-separador{display:flex;align-items:center;gap:12px;color:var(--aa-muted,#687080);font-size:.86rem;margin:20px 0}
+.aa-auth-separador::before,.aa-auth-separador::after{content:"";height:1px;flex:1;background:var(--aa-line,#dddce3)}
+.aa-admin-sidebar .aa-admin-bottom button.aa-admin-logout{display:flex;align-items:center;gap:10px;margin-top:14px;background:#b3343e!important;color:#fff!important;border:1px solid #b3343e;font-weight:650;padding:12px 14px;border-radius:8px}
+.aa-admin-sidebar .aa-admin-bottom button.aa-admin-logout:hover{background:#942b34!important;border-color:#942b34}
+.aa-admin-sidebar .aa-admin-bottom button.aa-admin-logout:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.aa-confirmacion{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:28px;border:1px solid #dedde5;border-radius:16px;background:#fff;color:#242d40;text-align:center;box-shadow:0 18px 55px #17213d44;font:inherit;box-sizing:border-box}
+.aa-confirmacion::backdrop{background:rgba(23,29,43,.60)}
+.aa-confirmacion-icono{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 14px;background:#e9edf7;color:#324779;border-radius:50%;font-size:26px;font-weight:700}
+.aa-confirmacion-icono.peligro{background:#fcebec;color:#b3343e}
+.aa-confirmacion h2{margin:0 0 10px;font-size:1.25rem;line-height:1.3;font-weight:700;color:#242d40;overflow-wrap:anywhere}
+.aa-confirmacion p{margin:0 0 22px;color:#5d6574;line-height:1.55;overflow-wrap:anywhere}
+.aa-confirmacion-acciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aa-confirmacion-acciones button{min-height:44px;padding:10px 12px;border-radius:8px;font:inherit;font-size:.9rem;font-weight:650;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.aa-confirmacion-cancelar{background:#fff;color:#324779;border:1px solid #c5cad6}
+.aa-confirmacion-aceptar{background:#324779;border:1px solid #324779;color:#fff}
+.aa-confirmacion-aceptar.peligro{background:#b3343e;border-color:#b3343e}
+.aa-confirmacion-acciones button:hover{filter:brightness(.94)}
+.aa-confirmacion-acciones button:focus-visible{outline:3px solid #324779;outline-offset:3px}
+@media(max-width:360px){.aa-confirmacion{padding:20px}.aa-confirmacion-acciones{grid-template-columns:1fr}}

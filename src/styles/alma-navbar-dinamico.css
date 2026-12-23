@@ -1,0 +1,8 @@
+/* Se reserva el espacio del acceso compacto para no desplazar enlaces al hacer scroll. */
+.aa-commerce-header .aa-nav-compact-access { display:flex; align-items:center; gap:12px; flex:none; }
+.aa-commerce-header .aa-nav-compact-access[data-visible="false"],
+.aa-commerce-header .aa-commerce-actions[data-visible="false"] { visibility:hidden; pointer-events:none; }
+.aa-commerce-header .aa-cart-trigger { display:flex; flex-direction:column; align-items:center; gap:5px; color:#344a80; font:inherit; font-size:.78rem; font-weight:650; white-space:nowrap; background:transparent; border:0; padding:6px 4px; cursor:pointer; min-height:44px; }
+.aa-commerce-header .aa-cart-trigger.aa-commerce-mini-cart { flex-direction:row; color:white; gap:5px; padding:6px; }
+.aa-commerce-header .aa-cart-trigger:hover { text-decoration:underline; }
+@media(max-width:850px){.aa-commerce-header .aa-nav-compact-access{gap:3px}.aa-commerce-header .aa-nav-compact-access[data-visible="false"]{display:none}.aa-commerce-header .aa-cart-trigger{min-width:44px}.aa-commerce-header .aa-commerce-actions .aa-cart-trigger{font-size:.68rem}}

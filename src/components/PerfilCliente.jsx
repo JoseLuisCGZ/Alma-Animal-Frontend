@@ -1,3 +1,4 @@
+import { confirmarOperacion } from './ModalConfirmacion'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { regionesComunas } from '../data/regiones'
@@ -42,6 +43,7 @@ function CierreCuentaCliente(){
   async function cerrar(e){
     e.preventDefault();if(bloqueo.current)return;setError('')
     if(confirmacion!=='ELIMINAR'||!actual||new TextEncoder().encode(actual).length>72){setError('Confirma con tu contraseña y escribe ELIMINAR.');return}
+    if(!(await confirmarOperacion({titulo:'¿Eliminar tu cuenta definitivamente?',mensaje:'Se eliminará tu perfil y se cerrarán tus sesiones. No podrás recuperar el historial desde una cuenta nueva.',accion:'Eliminar cuenta',peligro:true})))return
     bloqueo.current=true;setOcupado(true)
     try{await eliminarCuenta(actual,confirmacion);navigate('/',{replace:true})}
     catch(e){setError(e.message||'No se pudo confirmar el cierre. Si se perdió la conexión, verifica tu acceso antes de repetirlo.')}
@@ -69,7 +71,7 @@ export function SeguridadPerfilCliente(){
     e.preventDefault();if(bloqueo.current)return;setError('')
     if(nueva!==repetir){setError('Las contraseñas nuevas no coinciden.');return}
     if(nueva.length<12||nueva.length>64||new TextEncoder().encode(nueva).length>72||new TextEncoder().encode(actual).length>72){setError('Usa entre 12 y 64 caracteres y como máximo 72 bytes.');return}
-    if(!window.confirm('Se cerrarán todas tus sesiones. ¿Cambiar la contraseña?'))return
+    if(!(await confirmarOperacion({titulo:'¿Cambiar contraseña?',mensaje:'Se cerrarán todas tus sesiones. Deberás ingresar con tu nueva contraseña.',accion:'Cambiar contraseña'})))return
     bloqueo.current=true;setOcupado(true)
     try{await cambiarClavePerfil(actual,nueva);navigate('/login',{replace:true})}
     catch(e){setError(e.message||'No se pudo cambiar la contraseña.');}

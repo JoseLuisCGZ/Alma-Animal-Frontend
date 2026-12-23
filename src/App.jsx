@@ -17,7 +17,8 @@ import Login from './pages/Login'
 import CuentaCorreo from './pages/CuentaCorreo'
 import Carrito from './pages/Carrito'
 import Checkout from './pages/Checkout'
-import PagoPedido from './pages/PagoPedido'
+import CheckoutInvitado from './pages/CheckoutInvitado'
+import PedidosInvitado, { PagoInvitado, RetornoPago } from './pages/PedidosInvitado'
 import CompraExitosa from './pages/CompraExitosa'
 import CompraFallida from './pages/CompraFallida'
 import AdminDashboard from './pages/admin/AdminDashboard'
@@ -56,7 +57,10 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/registro/google" element={<Navigate to="/registro" replace/>}/>
   <Route path="/carrito" element={<Carrito/>}/>
   <Route path="/checkout" element={<Checkout/>}/>
-  <Route path="/pago/:id" element={<RutaProtegida rolesPermitidos={['Cliente']}><PagoPedido/></RutaProtegida>}/>
+  <Route path="/checkout/invitado" element={<CheckoutInvitado/>}/>
+  <Route path="/pedidos-invitado" element={<PedidosInvitado/>}/>
+  <Route path="/pago/invitado/:id" element={<PagoInvitado/>}/>
+  <Route path="/pago/:id" element={<RetornoPago/>}/>
   <Route path="/compra-exitosa" element={<CompraExitosa/>}/>
   <Route path="/compra-fallida" element={<CompraFallida/>}/>
   <Route path="/mi-cuenta" element={<RutaProtegida><MiCuenta/></RutaProtegida>}/>

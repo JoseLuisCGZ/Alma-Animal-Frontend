@@ -1,3 +1,4 @@
+import { confirmarOperacion } from '../../components/ModalConfirmacion'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminLayout from '../../components/AdminLayout'
@@ -9,7 +10,7 @@ export default function AdminUsuarios(){
   const [busqueda,setBusqueda]=useState(''),[filtro,setFiltro]=useState(''),[ocupado,setOcupado]=useState(false),[mensaje,setMensaje]=useState('')
   async function cambiar(u){
     if(ocupado||u.tipoUsuario==='Administrador')return
-    if(!window.confirm(u.bloqueado?`¿Rehabilitar la cuenta de ${u.nombre}? Deberá iniciar sesión nuevamente.`:`¿Bloquear la cuenta de ${u.nombre}? Se invalidarán sus sesiones y se conservarán sus pedidos.`))return
+    if(!(await confirmarOperacion({titulo:u.bloqueado?'¿Rehabilitar usuario?':'¿Bloquear usuario?',mensaje:u.bloqueado?`La cuenta de ${u.nombre} podrá iniciar sesión nuevamente.`:`Se invalidarán las sesiones de ${u.nombre} y se conservarán sus pedidos.`,accion:u.bloqueado?'Rehabilitar usuario':'Bloquear usuario',peligro:!u.bloqueado})))return
     setOcupado(true);setMensaje('')
     try{await cambiarBloqueoUsuario(u.id,!u.bloqueado);await recargar()}
     catch(e){setMensaje(e.message)}finally{setOcupado(false)}

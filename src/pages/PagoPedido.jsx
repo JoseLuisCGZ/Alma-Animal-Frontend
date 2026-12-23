@@ -1,3 +1,4 @@
+import { confirmarOperacion } from '../components/ModalConfirmacion'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
@@ -118,7 +119,7 @@ function GestionPago({ id, usuarioId, retorno }) {
 
   async function ejecutar(accion) {
     if (bloqueo.current || !pedido || obtenerSesion()?.id !== usuarioId) return
-    if (accion === 'cancelar' && !window.confirm('¿Quieres solicitar la cancelación del pago? El inventario solo se liberará cuando el servidor confirme que corresponde.')) return
+    if (accion === 'cancelar' && !(await confirmarOperacion({titulo:'¿Solicitar cancelación?',mensaje:'El inventario solo se liberará cuando el servidor confirme que corresponde.',accion:'Solicitar cancelación',peligro:true}))) return
     bloqueo.current = true
     revision.current += 1
     setOcupado(accion); setError('')
