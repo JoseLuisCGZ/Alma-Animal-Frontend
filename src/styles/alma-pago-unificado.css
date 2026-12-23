@@ -1,0 +1,19 @@
+/* Igualar los controles de despacho y el resumen para ambas modalidades. */
+.aa-home .aa-checkout-commercial .aa-checkout-fields select.aa-input {
+  display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;
+  font:inherit;color:#252d40;background:#fff;border:1px solid #aca8bd;border-radius:6px;
+}
+.aa-home .aa-checkout-commercial .aa-checkout-fields select.aa-input:disabled {color:#686577;background:#f7f6f8;cursor:not-allowed;}
+.aa-home .aa-checkout-commercial .aa-checkout-fields select.aa-input:focus-visible {outline:2px solid #344a80;outline-offset:2px;}
+.aa-checkout-commercial .aa-compra-aceptacion {margin:20px 0 16px;padding:16px;background:#f8f7fb;border:1px solid #ded9e8;border-radius:8px;font-size:.89rem;line-height:1.6;}
+.aa-compra-aceptacion p {margin:0 0 12px;}
+.aa-compra-aceptacion a {color:#344a80;text-underline-offset:3px;}
+.aa-compra-aceptacion label {display:flex;align-items:flex-start;gap:10px;color:#252d40;cursor:pointer;}
+.aa-compra-aceptacion input[type=checkbox] {width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:#344a80;}
+.aa-checkout-commercial .aa-invitado-verificado {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:20px;font-size:.88rem;}
+.aa-invitado-verificado>div {min-width:0;overflow-wrap:anywhere;}
+.aa-invitado-verificado .aa-btn {min-height:40px;font-size:.8rem;}
+.aa-checkout-commercial .aa-checkout-test {display:block;padding:0;background:none;border:0;color:#686577;font-size:.78rem;margin:0 0 16px;}
+.aa-checkout-commercial .aa-checkout-summary .aa-btn {width:100%;}
+.aa-checkout-commercial .aa-checkout-help .aa-detail-actions {display:flex;flex-wrap:wrap;gap:8px;}
+@media(max-width:760px){.aa-checkout-commercial .aa-checkout-fields select.aa-input{font-size:16px;min-height:46px;}.aa-checkout-commercial .aa-invitado-verificado{margin-bottom:16px;}.aa-checkout-commercial .aa-checkout-summary .aa-btn{min-height:44px;}.aa-checkout-commercial .aa-compra-aceptacion{padding:12px;}}

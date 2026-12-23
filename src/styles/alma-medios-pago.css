@@ -1,0 +1,8 @@
+/* Franja de medios de pago debajo de la marca del footer. */
+.aa-footer .aa-medios-pago{display:grid;justify-items:start;gap:9px;margin-top:12px;max-width:100%;min-width:0}
+.aa-footer .aa-medios-pago h2{margin:0 0 2px;font-size:.87rem;color:var(--aa-ink)}
+.aa-footer .aa-pago-marca{display:inline-flex;align-items:center;justify-content:center;background:white;color:#344a80;border:1px solid #ded9e8;border-radius:6px;min-width:58px;min-height:32px;padding:5px 9px;font-size:.75rem;font-weight:700;text-align:center;max-width:100%}
+.aa-footer .aa-pago-marca img{display:block;max-width:58px;max-height:23px;object-fit:contain;width:auto;height:auto}
+.aa-footer .aa-pago-proveedor{min-width:122px;min-height:44px;padding:7px 12px;font-size:.9rem}
+.aa-footer .aa-pago-proveedor img{max-width:138px;max-height:36px}
+.aa-footer .aa-pago-tarjetas{display:flex;flex-wrap:wrap;gap:7px;max-width:100%}

@@ -8,7 +8,8 @@ import { obtenerMisPedidos } from '../services/pedidosService'
 import { iniciarPago, sincronizarPago, cancelarPago, enlaceCheckout, consultarEstadoPago } from '../services/pagosService'
 import { formatearCLP } from '../services/carritoService'
 import '../styles/alma.css'
-import { CabeceraCompra, TotalesCompra, AvisoPrueba } from '../components/CheckoutPresentacion'
+import { CabeceraCompra, AvisoPrueba } from '../components/CheckoutPresentacion'
+import { MetodoMercadoPago, ResultadoCompra, ResumenPago, AccionesCompraFinal } from '../components/PagoPresentacion'
 
 const dinero = v => formatearCLP(Number(v ?? 0))
 const pendiente = 'Pendiente de pago'
@@ -167,41 +168,27 @@ function GestionPago({ id, usuarioId, retorno }) {
     <AvisoPrueba/>
     <div className="aa-checkout-payment-grid">
       <section className="aa-form-panel aa-checkout-method">
-        {confirmado || cancelado ? <div className={`aa-checkout-result ${confirmado?'ok':'cancelado'}`} role="status"><span aria-hidden="true">{confirmado?'✓':'×'}</span><h2>{confirmado?'Compra confirmada':'Pedido cancelado'}</h2><p>{confirmado?(pago?.acreditado===true?'Tu pago de prueba fue acreditado y verificado.':'El servidor registra tu pedido como confirmado o en despacho.'):'Puedes regresar a la tienda para realizar una nueva compra.'}</p><p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')} · {pedido.estado}</p></div> : verificandoRetorno ? <>
+        {confirmado || cancelado ? <ResultadoCompra pedido={pedido} confirmado={confirmado} cancelado={cancelado}/> : verificandoRetorno ? <>
           <EstadoVerificacion consultando={ocupado === 'sincronizar'} referencia={pedido.id}/>
           {revisionProveedor && <p role="alert" className="aa-form-error">El proveedor presenta una discrepancia o la consulta no está disponible. No vuelvas a pagar. Conservamos el pedido en revisión.</p>}
           {error&&<p role="alert" className="aa-form-error">{error}</p>}
           <button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado} onClick={()=>ejecutar('sincronizar')}>{ocupado==='sincronizar'?'Verificando…':'Verificar estado del pago'}</button>
           <Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link aa-checkout-account">Opciones de recuperación</Link>
         </> : <>
-          <h2>Método de pago</h2>
-          <div className="aa-checkout-provider"><div className="aa-checkout-provider-head"><span className="aa-checkout-radio" aria-hidden="true"/><strong>Mercado Pago</strong></div><p>Paga con los medios disponibles en Mercado Pago.</p><div className="aa-checkout-provider-icons" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M15 11h6v5h-6z"/></svg></div></div>
-          <p className="aa-checkout-subtitle">Los datos de tu tarjeta se ingresan directamente en Mercado Pago. Usa únicamente una tarjeta de prueba.</p>
+          <MetodoMercadoPago mostrarRetorno={!retorno&&!fallido}/>
           {fallido&&<p role="alert" className="aa-form-error">El proveedor informó un pago fallido o vencido. Consulta el estado de este pedido o solicita su cancelación.</p>}
           {esperando&&<p role="status" className="aa-checkout-wait">Todavía no hemos recibido la confirmación. No necesitas crear otro pedido.</p>}
           {pago?.estadoPago==='iniciando'&&<p role="status">Estamos recuperando tu enlace de pago. Conserva este pedido.</p>}
-          {!retorno && !fallido && <p className="aa-checkout-wait"><strong>Después de pagar:</strong> presiona «Volver a la tienda» en Mercado Pago para consultar la confirmación de tu compra.</p>}
           {ocupado&&<p role="status">{ocupado==='iniciar'?'Preparando tu pago…':ocupado==='cancelar'?'Comprobando cancelación…':'Consultando el estado de tu pago…'}</p>}
           {error&&<p role="alert" className="aa-form-error">{error} Si ya intentaste pagar, verifica este mismo pedido antes de repetir la compra.</p>}
           <p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')}</p>
           <details className="aa-checkout-help"><summary>¿Necesitas ayuda con tu pago?</summary><p>Si cerraste Mercado Pago o ya realizaste el pago, puedes comprobar el estado de tu compra aquí.</p><div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('sincronizar')}>Verificar pago</button><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('cancelar')}>Solicitar cancelación</button></div><Link to={`/compra-fallida?pedido=${pedido.id}`} className="aa-text-link">Opciones de recuperación</Link></details>
         </>}
       </section>
-      <aside className="aa-form-panel aa-checkout-summary"><h2>Resumen de compra</h2><ul className="aa-order-items">{(pedido.detalles??[]).map((d,i)=><li key={d.id??i}><span>{d.productoNombre}{(d.varianteColor||d.varianteTalla)&&` (${[d.varianteColor,d.varianteTalla].filter(Boolean).join(' · ')})`} × {d.cantidad}</span><strong>{dinero(d.subtotal)}</strong></li>)}</ul><TotalesCompra pedido={pedido} confirmado={confirmado}/>
+      <ResumenPago pedido={pedido} confirmado={confirmado}>
         {!confirmado&&!cancelado&&!verificandoRetorno&&!pago&&!consultaIncierta&&<button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado||fallido||pedido.estado!==pendiente||esperando} onClick={pagar}>{ocupado==='iniciar'?'Preparando…':`Pagar ${dinero(pedido.total)} →`}</button>}
-        {confirmado?<>
-          <Link to="/productos" className="aa-btn aa-btn-primary aa-checkout-pay" style={{gap:'10px',alignItems:'center'}}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-            Volver a la tienda
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </Link>
-          <Link to="/mi-cuenta" className="aa-btn aa-btn-outline aa-checkout-pay" style={{gap:'10px',alignItems:'center'}}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-            Ver mi pedido
-          </Link>
-          <Link to="/" className="aa-text-link aa-checkout-account">Ir a la página de inicio</Link>
-        </>:cancelado?<Link to="/productos" className="aa-btn aa-btn-primary aa-checkout-pay">Volver a la tienda</Link>:<Link to="/mi-cuenta" className="aa-text-link aa-checkout-account">Ver mis pedidos</Link>}
-      </aside>
+        {confirmado||cancelado?<AccionesCompraFinal cancelado={cancelado}/>:<Link to="/mi-cuenta" className="aa-text-link aa-checkout-account">Ver mis pedidos</Link>}
+      </ResumenPago>
     </div>
   </>
 }

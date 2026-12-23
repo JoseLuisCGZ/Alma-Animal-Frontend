@@ -11,7 +11,7 @@ import '../styles/alma-navbar-dinamico.css'
 
 function Icono({ tipo }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    {tipo === 'buscar' ? <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></> : tipo === 'cuenta' ? <><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></> : tipo === 'menu' ? <path d="M3 6h18M3 12h18M3 18h18"/> : <><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></>}
+    {tipo === 'buscar' ? <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></> : tipo === 'cuenta' ? <><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></> : tipo === 'menu' ? <path d="M3 6h18M3 12h18M3 18h18"/> : tipo === 'cerrar' ? <path d="m6 6 12 12M18 6 6 18"/> : <><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></>}
   </svg>
 }
 export default function Navbar() {
@@ -20,6 +20,14 @@ export default function Navbar() {
   const [abierto, setAbierto] = useState(false)
   const [cuentaAbierta, setCuentaAbierta] = useState(null)
   const [compacto, setCompacto] = useState(false)
+  const accesoCompacto = compacto
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const media = window.matchMedia('(max-width: 850px)')
+    const actualizar = () => { if (!media.matches) setAbierto(false) }
+    media.addEventListener('change', actualizar)
+    return () => media.removeEventListener('change', actualizar)
+  }, [])
   const [carritoAbierto, setCarritoAbierto] = useState(false)
   const [saliendo, setSaliendo] = useState(false)
   const [errorCuenta, setErrorCuenta] = useState('')
@@ -28,6 +36,7 @@ export default function Navbar() {
   const location = useLocation()
   const [consulta, setConsulta] = useState(() => new URLSearchParams(location.search).get('q') ?? '')
   const cabecera = useRef(null), superior = useRef(null), barra = useRef(null)
+  const botonMenu = useRef(null), panelMenu = useRef(null)
   const equipo = ['Administrador', 'Vendedor'].includes(sesion?.tipoUsuario)
   const cerrar = () => { setAbierto(false); setCuentaAbierta(null); setErrorCuenta('') }
   function abrirCarrito() { cerrar(); setCarritoAbierto(true) }
@@ -42,12 +51,22 @@ export default function Navbar() {
     document.addEventListener('pointerdown', fuera)
     return () => document.removeEventListener('pointerdown', fuera)
   }, [cuentaAbierta])
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = e => {
+      if (!botonMenu.current?.contains(e.target) && !panelMenu.current?.contains(e.target)) setAbierto(false)
+    }
+    document.addEventListener('pointerdown', fuera)
+    return () => document.removeEventListener('pointerdown', fuera)
+  }, [abierto])
   useEffect(() => { setCuentaAbierta(null); setErrorCuenta('') }, [sesion?.id])
   function escapar(e) {
     if (e.key!=='Escape') return
     if (cuentaAbierta) {
       const contenedor = cuentaAbierta==='superior' ? cuentaSuperior : cuentaBarra
-      contenedor.current?.querySelector('button')?.focus()
+      contenedor.current?.querySelector('button')?.focus({preventScroll:true})
+    } else if (abierto) {
+      botonMenu.current?.focus({preventScroll:true})
     }
     cerrar()
   }
@@ -71,13 +90,13 @@ export default function Navbar() {
     resize?.observe(el)
     return () => { obs?.disconnect(); resize?.disconnect(); window.removeEventListener('scroll', medir); window.removeEventListener('resize', medir) }
   }, [])
-  useEffect(() => { setCuentaAbierta(v => v && v !== (compacto?'barra':'superior') ? null : v) }, [compacto])
+  useEffect(() => { setCuentaAbierta(v => v && v !== (accesoCompacto?'barra':'superior') ? null : v) }, [accesoCompacto])
   useEffect(() => {
     const raiz = document.documentElement
     const medir = () => {
       if (!superior.current || !barra.current || !cabecera.current) return
       cabecera.current.style.setProperty('--aa-top-size', `${Math.ceil(superior.current.getBoundingClientRect().height)}px`)
-      if (!abierto) raiz.style.setProperty('--aa-header-height', `${Math.ceil(barra.current.getBoundingClientRect().height)}px`)
+      raiz.style.setProperty('--aa-header-height', `${Math.ceil(barra.current.getBoundingClientRect().height)}px`)
     }
     medir()
     const obs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(medir) : null
@@ -85,7 +104,7 @@ export default function Navbar() {
     if (barra.current) obs?.observe(barra.current)
     window.addEventListener('resize', medir)
     return () => { obs?.disconnect(); window.removeEventListener('resize', medir); raiz.style.removeProperty('--aa-header-height') }
-  }, [abierto])
+  }, [])
   function buscar() {
     const q = consulta.trim()
     cerrar(); navigate(q ? `/productos?q=${encodeURIComponent(q)}` : '/productos')
@@ -118,7 +137,7 @@ export default function Navbar() {
           <input type="search" aria-label="Buscar productos" placeholder="¿Qué estás buscando?" value={consulta} onChange={e=>setConsulta(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();buscar()}}}/>
           <button type="button" aria-label="Buscar productos en el catálogo" onClick={buscar}><Icono tipo="buscar"/></button>
         </div>
-        <div className="aa-commerce-actions" data-visible={!compacto} inert={compacto} aria-hidden={compacto?true:undefined}>
+        <div className="aa-commerce-actions" data-visible={!accesoCompacto} inert={accesoCompacto} aria-hidden={accesoCompacto?true:undefined}>
           {accesoCuenta('superior')}
           <button type="button" className="aa-cart-trigger" aria-haspopup="dialog" aria-label={`Carrito, ${cantidad} productos`} onClick={abrirCarrito}><span className="aa-commerce-bag"><Icono tipo="bolsa"/><b>{cantidad}</b></span><span>Carrito</span></button>
         </div>
@@ -126,17 +145,19 @@ export default function Navbar() {
     </div>
     <nav ref={barra} className="aa-commerce-nav" aria-label="Navegación principal">
       <div className="aa-wrap aa-commerce-nav-inner">
+        <button ref={botonMenu} type="button" className="aa-commerce-toggle" aria-label={abierto?'Cerrar menú':'Abrir menú'} aria-expanded={abierto} aria-controls="aa-menu" onClick={()=>{setCuentaAbierta(null);setAbierto(v=>!v)}}><Icono tipo={abierto?'cerrar':'menu'}/><span>Menú</span></button>
         <NavLink end className="aa-commerce-home-link" to="/" onClick={cerrar}>Inicio</NavLink>
-        <button type="button" className="aa-commerce-toggle" aria-expanded={abierto} aria-controls="aa-menu" onClick={()=>{setCuentaAbierta(null);setAbierto(v=>!v)}}><Icono tipo="menu"/>{abierto?'Cerrar':'Menú'}</button>
-        <div id="aa-menu" className={`aa-menu ${abierto?'aa-menu-open':''}`}>
-          <NavLink to="/productos" onClick={cerrar}>Tienda</NavLink>
+        <NavLink className="aa-mobile-shop" to="/productos" onClick={cerrar}>Tienda</NavLink>
+        <div ref={panelMenu} id="aa-menu" className={`aa-menu ${abierto?'aa-menu-open':''}`}>
+          <span className="aa-mobile-menu-title" aria-hidden="true">Explorar Alma Animal</span>
+          <NavLink className="aa-desktop-shop" to="/productos" onClick={cerrar}>Tienda</NavLink>
           <NavLink to="/nosotros" onClick={cerrar}>Nosotros</NavLink>
           <NavLink to="/blogs" onClick={cerrar}>Información útil</NavLink>
           <NavLink to="/preguntas-frecuentes" onClick={cerrar}>Preguntas frecuentes</NavLink>
           <NavLink to="/informacion-importante" onClick={cerrar}>Información importante</NavLink>
           <NavLink to="/contacto" onClick={cerrar}>Contacto</NavLink>
         </div>
-        <div className="aa-nav-compact-access" data-visible={compacto} inert={!compacto} aria-hidden={!compacto?true:undefined}>
+        <div className="aa-nav-compact-access" data-visible={accesoCompacto} inert={!accesoCompacto} aria-hidden={!accesoCompacto?true:undefined}>
           {accesoCuenta('barra',true)}
           <button type="button" className="aa-cart-trigger aa-commerce-mini-cart" aria-haspopup="dialog" aria-label={`Carrito, ${cantidad} productos`} onClick={abrirCarrito}><Icono tipo="bolsa"/><span>{cantidad}</span></button>
         </div>

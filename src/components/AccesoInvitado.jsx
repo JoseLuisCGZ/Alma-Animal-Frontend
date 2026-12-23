@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import '../styles/alma-pago-unificado.css'
 import { consultarInvitado, iniciarInvitado, confirmarInvitado, reenviarInvitado, salirInvitado } from '../services/invitadosService'
 import { obtenerSesion, suscribirSesion } from '../services/sesionService'
 
@@ -28,7 +29,7 @@ export default function AccesoInvitado({ children }) {
   }
   if(cuenta)return <section className="aa-form-panel"><h2>Ya tienes una sesión de cuenta</h2><p>Para usar una compra de invitado, cierra primero la sesión de tu cuenta.</p><Link to="/mi-cuenta" className="aa-btn aa-btn-primary">Mi cuenta</Link></section>
   if(cargando)return <p role="status">Comprobando sesión de invitado…</p>
-  if(identidad)return <><section className="aa-form-panel"><strong>Correo verificado:</strong> {identidad.correo} <button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={()=>operar(async vigente=>{await salirInvitado();if(vigente()){setIdentidad(null);setCorreo('');setCodigo('');setDesafio('')}})}>Cerrar sesión de invitado</button>{error&&<p role="alert">{error}</p>}</section>{children(identidad,caducar)}</>
+  if(identidad)return <><section className="aa-form-panel aa-invitado-verificado"><div><strong>Correo verificado:</strong> {identidad.correo}</div><button type="button" className="aa-btn aa-btn-outline" disabled={ocupado} onClick={()=>operar(async vigente=>{await salirInvitado();if(vigente()){setIdentidad(null);setCorreo('');setCodigo('');setDesafio('')}})}>Cerrar sesión de invitado</button>{error&&<p role="alert">{error}</p>}</section>{children(identidad,caducar)}</>
   return <section className="aa-form-panel"><h2>Continuar como invitado</h2><p>Verifica tu correo para comprar o consultar tus pedidos, sin crear una cuenta.</p>
     <form className="aa-form" onSubmit={e=>{e.preventDefault();operar(async vigente=>{if(!desafio){const d=await iniciarInvitado(correo);if(vigente())setDesafio(d)}else{const i=await confirmarInvitado(desafio,codigo);if(vigente()){setIdentidad(i);setDesafio('');setCodigo('');setCorreo('')}}})}}>
       <label htmlFor="invitado-correo">Correo electrónico</label><input id="invitado-correo" type="email" required maxLength={100} autoComplete="email" value={correo} readOnly={!!desafio} disabled={ocupado} onChange={e=>setCorreo(e.target.value)}/>

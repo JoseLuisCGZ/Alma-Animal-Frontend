@@ -244,10 +244,5 @@ export function SeguimientoBlueExpress({ pedido }) {
 }
 
 export function AvisoPrueba() {
-  return (
-    <p className="aa-checkout-test">
-      Modo de prueba · No se realizan cobros reales
-      ni se emiten boletas tributarias.
-    </p>
-  )
+  return import.meta.env.DEV ? <p className="aa-checkout-test">Entorno de pruebas · utiliza datos y tarjetas de prueba.</p> : null
 }

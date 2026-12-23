@@ -72,6 +72,7 @@ export default function Registro() {
       </form><p className="aa-auth-switch">Si cierras esta página, el registro pendiente vencerá. ¿Ya tienes una cuenta? <Link to="/recuperar-cuenta">Recuperar acceso</Link></p>
       </>:<>
       {googleDisponible&&<AccesoGoogle modo="registro" independiente onFlujoCambio={setGoogleActivo} deshabilitado={ocupado}/>}
+      <p className="aa-legal-inline">Consulta cómo usamos tus datos en nuestra <Link to="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</Link>.</p>
       <div hidden={googleActivo}>{googleDisponible&&<div className="aa-auth-separador">o regístrate con tu correo</div>}<p>Completa los datos básicos de tu cuenta.</p><form className="aa-form" onSubmit={registrar}>
         <div className="aa-form-grid"><div><label htmlFor="nombre">Nombre</label><input id="nombre" name="nombre" autoComplete="given-name" required maxLength={50} value={datos.nombre} onChange={cambiar} disabled={ocupado}/></div><div><label htmlFor="apellidos">Apellidos</label><input id="apellidos" name="apellidos" autoComplete="family-name" required maxLength={100} value={datos.apellidos} onChange={cambiar} disabled={ocupado}/></div></div>
         <label htmlFor="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autoComplete="email" required maxLength={100} value={datos.correo} onChange={cambiar} disabled={ocupado}/>

@@ -3,6 +3,8 @@ import { Link, Navigate } from 'react-router-dom'
 import { CabeceraCompra, AvisoPrueba } from '../components/CheckoutPresentacion'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import AceptacionCompra from '../components/AceptacionCompra'
+import { VERSION_CONDICIONES } from '../utils/condicionesCompra'
 import useCarritoVerificado from '../hooks/useCarritoVerificado'
 import { obtenerSesion } from '../services/sesionService'
 import { obtenerCarrito, verificarCarrito, calcularSubtotal, formatearCLP, vaciarCarrito } from '../services/carritoService'
@@ -18,16 +20,17 @@ export default function Checkout(){
   const [form,setForm]=useState(()=>({nombre:[sesion?.nombre,sesion?.apellidos].filter(Boolean).join(' '),correo:sesion?.correo??'',telefono:sesion?.telefono??'',...datosDespachoGuardados(sesion),cupon:''}))
   const [tarifas,setTarifas]=useState(null),[errorTarifas,setErrorTarifas]=useState(''),[intento,setIntento]=useState(0)
   const [error,setError]=useState(''),[ocupado,setOcupado]=useState(false),[pedido,setPedido]=useState(null),[incierto,setIncierto]=useState(()=>Boolean(leerSolicitud(sesion?.id)))
+  const [aceptadas,setAceptadas]=useState(false)
   const bloqueo=useRef(false)
   const {carrito,filas,cargando,error:errorCarrito,recargar}=useCarritoVerificado()
   useEffect(()=>{const actualizar=()=>setSesion(obtenerSesion());window.addEventListener('sesionActualizada',actualizar);return()=>window.removeEventListener('sesionActualizada',actualizar)},[])
-  useEffect(()=>{setIncierto(Boolean(leerSolicitud(sesion?.id)));setPedido(null)},[sesion?.id])
+  useEffect(()=>{setIncierto(Boolean(leerSolicitud(sesion?.id)));setPedido(null);setAceptadas(false)},[sesion?.id])
   useEffect(()=>{let vigente=true;obtenerTarifasActivas().then(t=>{if(vigente)setTarifas(t)}).catch(e=>{if(vigente)setErrorTarifas(e.message)});return()=>{vigente=false}},[intento])
   useEffect(()=>{if(tarifas && form.region && !tarifas.some(t=>t.regionCodigo===form.region))setForm(f=>({...f,region:'',comuna:''}))},[tarifas,form.region])
   const tarifa=tarifas?.find(t=>t.regionCodigo===form.region)
   const comunas=regionesComunas[codigos.indexOf(form.region)]?.comunas??[]
   const subtotal=calcularSubtotal(filas)
-  const listo=import.meta.env.DEV&&sesion?.tipoUsuario==='Cliente'&&!cargando&&!errorCarrito&&filas.length>0&&filas.every(p=>p.disponible)&&!!tarifa&&!incierto
+  const listo=import.meta.env.DEV&&sesion?.tipoUsuario==='Cliente'&&!cargando&&!errorCarrito&&filas.length>0&&filas.every(p=>p.disponible)&&!!tarifa&&!incierto&&aceptadas
   const campo=e=>{const {name,value}=e.target;setForm(f=>({...f,[name]:value,...(name==='region'?{comuna:''}:{})}))}
   async function comprobarReserva(){
     if(bloqueo.current||!sesion?.id)return
@@ -63,7 +66,7 @@ export default function Checkout(){
       if(obtenerSesion()?.id!==sesion.id||JSON.stringify(obtenerCarrito())!==JSON.stringify(actual))throw new Error('Cambió tu sesión o carrito. Revisa los datos.')
       const clave=asegurarSolicitud(sesion.id)
       enviado=true
-      const resultado=await crearPedido({cliente:{nombre:form.nombre,correo:form.correo,telefono:form.telefono},envio:{region:form.region,comuna:form.comuna,direccion:form.direccion},productos:nuevas,cupon:form.cupon},clave)
+      const resultado=await crearPedido({cliente:{nombre:form.nombre,correo:form.correo,telefono:form.telefono},envio:{region:form.region,comuna:form.comuna,direccion:form.direccion},productos:nuevas,cupon:form.cupon,condicionesAceptadas:aceptadas,versionCondiciones:VERSION_CONDICIONES},clave)
       if(obtenerSesion()?.id!==sesion.id)return
       if(!resultado?.id||resultado.usuarioId!==sesion.id)throw new Error('No se recibió un pedido válido.')
       // Primero quitar el carrito correspondiente; mantener la clave si falla ese paso.
@@ -79,7 +82,7 @@ export default function Checkout(){
       <section className="aa-form-panel"><h2>Datos de contacto y despacho</h2><p>Despacho a domicilio con Blue Express. La tarifa de la tienda se calcula según la región seleccionada.</p><fieldset disabled={ocupado||incierto} className="aa-form aa-checkout-fields"><label htmlFor="nombre">Nombre completo</label><input id="nombre" name="nombre" required maxLength={150} autoComplete="name" value={form.nombre} onChange={campo}/><label htmlFor="correo">Correo de contacto</label><input id="correo" name="correo" type="email" required maxLength={100} autoComplete="email" value={form.correo} onChange={campo}/><label htmlFor="telefono">Teléfono (opcional)</label><input id="telefono" name="telefono" type="tel" maxLength={20} autoComplete="tel" value={form.telefono} onChange={campo}/>
       <label htmlFor="region">Región</label><select className="aa-input" id="region" name="region" required value={form.region} onChange={campo}><option value="">Selecciona una región</option>{(tarifas??[]).map(t=><option key={t.regionCodigo} value={t.regionCodigo}>{t.regionNombre} — {dinero(t.costo)}</option>)}</select>{tarifas===null&&!errorTarifas&&<small>Cargando tarifas…</small>}{tarifas?.length===0&&<p role="status">No hay regiones habilitadas para despacho.</p>}{errorTarifas&&<><p role="alert" className="aa-form-error">{errorTarifas}</p><button type="button" className="aa-btn aa-btn-outline" onClick={()=>{setErrorTarifas('');setTarifas(null);setIntento(i=>i+1)}}>Reintentar tarifas</button></>}
       <label htmlFor="comuna">Comuna</label><select className="aa-input" id="comuna" name="comuna" required disabled={!tarifa} value={form.comuna} onChange={campo}><option value="">Selecciona una comuna</option>{comunas.map(c=><option key={c}>{c}</option>)}</select><label htmlFor="direccion">Dirección de despacho</label><input id="direccion" name="direccion" required maxLength={300} autoComplete="street-address" value={form.direccion} onChange={campo}/><label htmlFor="cupon">Cupón (opcional)</label><input id="cupon" name="cupon" maxLength={20} value={form.cupon} onChange={campo}/><small>El descuento se aplicará al confirmar el resumen de compra.</small></fieldset></section>
-      <aside className="aa-form-panel aa-cart-summary"><h2>Resumen de compra</h2><ul className="aa-order-items">{filas.map(p=><li key={p.id}><span>{p.nombre} × {p.cantidad}</span><strong>{dinero(Number(p.precio)*p.cantidad)}</strong></li>)}</ul><dl className="aa-order-totals"><div><dt>Subtotal</dt><dd>{dinero(subtotal)}</dd></div><div><dt>Despacho</dt><dd>{tarifa?dinero(tarifa.costo):'Por calcular'}</dd></div><div><dt>Estimado sin cupón</dt><dd>{tarifa?dinero(subtotal+Number(tarifa.costo)):'Por calcular'}</dd></div></dl>{!filas.every(p=>p.disponible)&&<p className="aa-form-error">Hay productos no disponibles. Vuelve al carrito.</p>}{error&&<p role="alert" className="aa-form-error">{error}</p>}<button className="aa-btn aa-btn-primary" type="submit" disabled={!listo||ocupado}>{ocupado?'Preparando compra…':'Continuar al pago'}</button><Link className="aa-btn aa-btn-outline" to="/carrito">Volver al carrito</Link><small>Revisa el total definitivo antes de pagar.</small></aside>
+      <aside className="aa-form-panel aa-cart-summary"><h2>Resumen de compra</h2><ul className="aa-order-items">{filas.map(p=><li key={p.id}><span>{p.nombre} × {p.cantidad}</span><strong>{dinero(Number(p.precio)*p.cantidad)}</strong></li>)}</ul><dl className="aa-order-totals"><div><dt>Subtotal</dt><dd>{dinero(subtotal)}</dd></div><div><dt>Despacho</dt><dd>{tarifa?dinero(tarifa.costo):'Por calcular'}</dd></div><div><dt>Estimado sin cupón</dt><dd>{tarifa?dinero(subtotal+Number(tarifa.costo)):'Por calcular'}</dd></div></dl>{!filas.every(p=>p.disponible)&&<p className="aa-form-error">Hay productos no disponibles. Vuelve al carrito.</p>}{error&&<p role="alert" className="aa-form-error">{error}</p>}<AceptacionCompra aceptadas={aceptadas} cambiar={setAceptadas} ocupado={ocupado}/><button className="aa-btn aa-btn-primary" type="submit" disabled={!listo||ocupado}>{ocupado?'Preparando compra…':'Continuar al pago'}</button><Link className="aa-btn aa-btn-outline" to="/carrito">Volver al carrito</Link><small>Revisa el total definitivo antes de pagar.</small></aside>
     </form>}
   </main><Footer/></div>
 }

@@ -11,6 +11,7 @@ import BlogDetalle from './pages/BlogDetalle'
 import Contacto from './pages/Contacto'
 import PreguntasFrecuentes from './pages/PreguntasFrecuentes'
 import InformacionImportante from './pages/InformacionImportante'
+import PaginaLegal from './pages/PaginaLegal'
 import { ScrollAlCambiarPagina, InicioConRedireccion } from './components/NavegacionPagina'
 import Registro from './pages/Registro'
 import Login from './pages/Login'
@@ -48,6 +49,9 @@ export default function App(){return <Router><ScrollAlCambiarPagina/><Routes>
   <Route path="/blogs" element={<Blogs/>}/>
   <Route path="/blogs/:slug" element={<BlogDetalle/>}/>
   <Route path="/contacto" element={<Contacto/>}/>
+  <Route path="/privacidad" element={<PaginaLegal tipo="privacidad"/>}/>
+  <Route path="/terminos-y-condiciones" element={<PaginaLegal tipo="terminos"/>}/>
+  <Route path="/envios-y-devoluciones" element={<PaginaLegal tipo="envios"/>}/>
   <Route path="/preguntas-frecuentes" element={<PreguntasFrecuentes/>}/>
   <Route path="/informacion-importante" element={<InformacionImportante/>}/>
   <Route path="/login" element={<RutaSoloInvitados><Login/></RutaSoloInvitados>}/>

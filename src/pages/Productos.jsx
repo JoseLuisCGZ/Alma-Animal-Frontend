@@ -19,6 +19,7 @@ export default function Productos({ soloOfertas = false }) {
   const [estado, setEstado] = useState('cargando')
   const [error, setError] = useState('')
   const [intento, setIntento] = useState(0)
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false)
   const consulta = params.get('q') ?? ''
   const categoria = params.get('categoria') ?? nombre ?? ''
   const orden = params.get('orden') ?? 'destacados'
@@ -76,7 +77,8 @@ export default function Productos({ soloOfertas = false }) {
         {estado === 'listo' && <GuiaFormulas categorias={categorias} seleccion={categoria} alElegir={valor => cambiar('categoria',valor)}/>}
       </section>
       <section className="aa-wrap aa-section aa-catalog-layout" aria-label="Catálogo de productos">
-        <aside className="aa-filtros" aria-label="Filtros de productos">
+        <button type="button" className="aa-mobile-filtros" aria-expanded={filtrosAbiertos} aria-controls="aa-filtros-catalogo" onClick={()=>setFiltrosAbiertos(v=>!v)}>{filtrosAbiertos?'Ocultar filtros':'Filtrar productos'}<span aria-hidden="true">{filtrosAbiertos?'−':'+'}</span></button>
+        <aside id="aa-filtros-catalogo" className={`aa-filtros${filtrosAbiertos?' aa-filtros-abiertos':''}`} aria-label="Filtros de productos">
           <h2>Explorar tienda</h2>
           <label htmlFor="aa-buscar">Buscar productos</label>
           <input id="aa-buscar" type="search" className="aa-input" placeholder="Nombre o descripción" value={consulta} onChange={e => cambiar('q',e.target.value)} />

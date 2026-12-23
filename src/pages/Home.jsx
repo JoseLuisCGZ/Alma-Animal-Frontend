@@ -24,7 +24,7 @@ export default function Home() {
           <h1 id="inicio-titulo">Bienestar inspirado<br/> en la naturaleza.</h1>
           <p>Descubre nuestros preparados florales para animales. Conoce sus familias y elige con información.</p>
           <div className="aa-hero-actions"><Link className="aa-btn aa-btn-primary" to="/productos">Explorar tienda <span aria-hidden="true">→</span></Link><Link className="aa-btn aa-btn-outline" to="/nosotros">Conoce nuestra historia</Link></div>
-          <small>Compras en modo de prueba · Sin cobros reales</small>
+
         </div></div>
       </section>
       <section className="aa-commerce-benefits" aria-label="Explora Alma Animal"><div className="aa-wrap aa-commerce-benefit-grid">

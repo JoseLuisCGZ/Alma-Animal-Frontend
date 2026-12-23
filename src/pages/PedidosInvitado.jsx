@@ -6,7 +6,8 @@ import Footer from '../components/Footer'
 import AccesoInvitado from '../components/AccesoInvitado'
 import RutaProtegida from '../components/RutaProtegida'
 import PagoPedido from './PagoPedido'
-import { AvisoPrueba, CabeceraCompra, TotalesCompra, SeguimientoBlueExpress } from '../components/CheckoutPresentacion'
+import { AvisoPrueba, CabeceraCompra, SeguimientoBlueExpress } from '../components/CheckoutPresentacion'
+import { MetodoMercadoPago, ResultadoCompra, ResumenPago, AccionesCompraFinal } from '../components/PagoPresentacion'
 import { comprobarInvitado, listarPedidosInvitado, obtenerPedidoInvitado, pagoInvitado, idInvitadoValido } from '../services/invitadosService'
 import { obtenerSesion, suscribirSesion } from '../services/sesionService'
 import { enlaceCheckout } from '../services/pagosService'
@@ -55,18 +56,41 @@ function Gestion({id,identidad,caducar,retorno}){
   if(!pedido)return <section className="aa-form-panel"><p role="alert">{error||'No se encontró el pedido.'}</p><button className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar()}>Reintentar</button> <Link to="/pedidos-invitado">Mis pedidos de invitado</Link></section>
   const confirmado=confirmados.includes(pedido.estado),cancelado=pedido.estado==='Cancelado',activo=pedido.estado===pendiente
   const enlace=!incierto&&enlaceCheckout(pago)
-  return <><div className="aa-checkout-payment-grid"><section className="aa-form-panel aa-checkout-method"><div className={`aa-checkout-result ${confirmado?'ok':cancelado?'cancelado':''}`} role="status"><h2>{confirmado?'¡Gracias por tu compra!':cancelado?'Pedido cancelado':'Estado de tu compra'}</h2><p>Pedido #{pedido.id} · {pedido.estado}</p>{confirmado?<p>El servidor registra tu compra como confirmada.</p>:activo?<p>Mercado Pago · No crees otro pedido mientras exista una reserva pendiente.</p>:null}</div>
-    {error&&<p role="alert" className="aa-form-error">{error}</p>}{ocupado&&<p role="status">Comprobando…</p>}
-    {activo&&<><p>{pago?.estadoPago==='revision'?'El proveedor presenta una discrepancia. No vuelvas a pagar.':incierto?'Verifica el pago antes de reintentar.':pago?'Consulta el estado del pago antes de continuar.':'Puedes preparar tu pago de prueba.'}</p>
-      {!retorno&&!pago&&!incierto&&<button className="aa-btn aa-btn-primary" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Pagar {formatearCLP(pedido.total)}</button>}
-      {enlace&&!retorno&&<button className="aa-btn aa-btn-primary" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Continuar al pago existente</button>}
-      {!retorno&&!incierto&&pago?.estadoPago==='iniciando'&&<button className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Recuperar enlace de pago</button>}
-      <div className="aa-detail-actions"><button className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar(pago?'sincronizar':undefined)}>Verificar estado</button>{pago&&!incierto&&<button className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('cancelar')}>Solicitar cancelación</button>}</div></>}
-    <SeguimientoBlueExpress pedido={pedido}/><p><Link to="/pedidos-invitado">Ver mis pedidos de invitado</Link></p><Link className="aa-btn aa-btn-outline" to="/productos">Volver a la tienda</Link>
-  </section><aside className="aa-form-panel aa-checkout-summary"><h2>Resumen de compra</h2><ul className="aa-order-items">{(pedido.detalles??[]).map((d,i)=><li key={i}><span>{d.productoNombre}{(d.varianteColor||d.varianteTalla)&&` (${[d.varianteColor,d.varianteTalla].filter(Boolean).join(' · ')})`} × {d.cantidad}</span><strong>{formatearCLP(d.subtotal)}</strong></li>)}</ul><TotalesCompra pedido={pedido} confirmado={confirmado}/></aside></div></>
+  const nuevo=activo&&!retorno&&!pago&&!incierto
+  const continuar=activo&&!retorno&&!!enlace
+  const recuperar=activo&&!retorno&&!incierto&&pago?.estadoPago==='iniciando'
+  const titulo=confirmado?'¡Gracias por tu compra!':cancelado?'Compra cancelada':nuevo?'Finaliza tu compra':'Estamos verificando tu pago'
+  return <>
+    <CabeceraCompra paso={confirmado?4:3} titulo={titulo} texto={confirmado?'Tu compra quedó registrada correctamente.':cancelado?'Este pedido ya no está activo.':nuevo?'Revisa el resumen y elige cómo continuar.':'Consulta el estado de tu compra antes de volver a pagar.'}/>
+    <AvisoPrueba/>
+    <div className="aa-checkout-payment-grid">
+      <section className="aa-form-panel aa-checkout-method">
+        {confirmado||cancelado?<ResultadoCompra pedido={pedido} confirmado={confirmado} cancelado={cancelado}/>:nuevo||continuar?<>
+          <MetodoMercadoPago/>
+          <p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')}</p>
+        </>:<div className="aa-checkout-result" role="status">
+          <span aria-hidden="true">◷</span><h2>{activo?'Esperamos la confirmación de tu pago':'Estado de tu compra'}</h2>
+          <p>{pago?.estadoPago==='revision'?'El proveedor presenta una discrepancia. No vuelvas a pagar.':incierto?'Verifica el pago antes de reintentar.':activo?'Consulta el estado del pago antes de continuar.':'Consulta tus pedidos para más información.'}</p>
+          <p className="aa-checkout-reference">Referencia: #{String(pedido.id).padStart(6,'0')} · {pedido.estado}</p>
+        </div>}
+        {error&&<p role="alert" className="aa-form-error">{error}</p>}
+        {ocupado&&<p role="status">{ocupado==='iniciar'?'Preparando tu pago…':ocupado==='cancelar'?'Comprobando cancelación…':'Comprobando estado…'}</p>}
+        {activo&&<details className="aa-checkout-help" open={!nuevo&&!continuar?true:undefined}><summary>¿Necesitas ayuda con tu pago?</summary><p>Consulta el estado de este mismo pedido antes de repetir una compra.</p>
+          <div className="aa-detail-actions"><button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar(pago?'sincronizar':undefined)}>Verificar estado</button>{pago&&!incierto&&<button type="button" className="aa-btn aa-btn-outline" disabled={!!ocupado} onClick={()=>ejecutar('cancelar')}>Solicitar cancelación</button>}</div>
+        </details>}
+        <SeguimientoBlueExpress pedido={pedido}/>
+      </section>
+      <ResumenPago pedido={pedido} confirmado={confirmado}>
+        {nuevo&&<button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Pagar {formatearCLP(pedido.total)} →</button>}
+        {continuar&&<button type="button" className="aa-btn aa-btn-primary aa-checkout-pay" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Continuar al pago existente</button>}
+        {recuperar&&<button type="button" className="aa-btn aa-btn-outline aa-checkout-pay" disabled={!!ocupado} onClick={()=>ejecutar('iniciar')}>Recuperar enlace de pago</button>}
+        {confirmado||cancelado?<AccionesCompraFinal invitado cancelado={cancelado}/>:<><Link to="/pedidos-invitado" className="aa-text-link aa-checkout-account">Ver mis pedidos de invitado</Link><Link to="/productos" className="aa-btn aa-btn-outline aa-checkout-pay">Volver a la tienda</Link></>}
+      </ResumenPago>
+    </div>
+  </>
 }
-function Marco({titulo,children}){return <div className="aa-home"><Navbar/><main className="aa-wrap aa-section aa-cart-page aa-checkout-commercial"><CabeceraCompra paso={3} titulo={titulo}/><AvisoPrueba/>{import.meta.env.DEV?children:<p role="alert">Las compras de prueba solo están disponibles en desarrollo.</p>}</main><Footer/></div>}
+function Marco({titulo,children}){return <div className="aa-home"><Navbar/><main className="aa-wrap aa-section aa-cart-page aa-checkout-commercial">{titulo&&<><CabeceraCompra paso={3} titulo={titulo}/><AvisoPrueba/></>}{import.meta.env.DEV?children:<p role="alert">Las compras de prueba solo están disponibles en desarrollo.</p>}</main><Footer/></div>}
 export default function PedidosInvitado(){return <Marco titulo="Mis pedidos de invitado"><AccesoInvitado>{(i,c)=><Lista key={i.id} identidad={i} caducar={c}/>}</AccesoInvitado></Marco>}
-export function PagoInvitado(){const {id}=useParams();const {search}=useLocation();return <Marco titulo="Consulta tu compra como invitado">{idInvitadoValido(id)?<AccesoInvitado>{(i,c)=><Gestion key={`${i.id}:${id}:${search}`} id={id} identidad={i} caducar={c} retorno={retornoMP(search)}/>}</AccesoInvitado>:<p role="alert">Identificador de pedido inválido.</p>}</Marco>}
+export function PagoInvitado(){const {id}=useParams();const {search}=useLocation();return <Marco>{idInvitadoValido(id)?<AccesoInvitado>{(i,c)=><Gestion key={`${i.id}:${id}:${search}`} id={id} identidad={i} caducar={c} retorno={retornoMP(search)}/>}</AccesoInvitado>:<p role="alert">Identificador de pedido inválido.</p>}</Marco>}
 // Mercado Pago vuelve a /pago/:id. Para cuentas se conserva la protección de rol.
 export function RetornoPago(){const cuenta=useSyncExternalStore(suscribirSesion,obtenerSesion);return !import.meta.env.DEV||cuenta?<RutaProtegida rolesPermitidos={['Cliente']}><PagoPedido/></RutaProtegida>:<PagoInvitado/>}

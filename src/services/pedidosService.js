@@ -1,5 +1,6 @@
 import { solicitarApi } from './apiService'
 import { itemsPedido } from '../utils/variantesCarrito'
+import { datosAceptacion } from '../utils/condicionesCompra'
 
 export function obtenerPedidos() {
   return solicitarApi('/boletas', { autenticada: true })
@@ -47,7 +48,8 @@ export function crearPedido(datosPedido, solicitudId) {
     envioDireccion: datosPedido.envio.direccion.trim(),
     items,
     cupon: String(datosPedido.cupon ?? '').trim().toUpperCase() || null,
-    solicitudId
+    solicitudId,
+    ...datosAceptacion(datosPedido)
   }
   return solicitarApi('/boletas', { autenticada: true, method: 'POST', body: cuerpo })
   })

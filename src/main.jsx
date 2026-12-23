@@ -9,6 +9,7 @@ import './styles/alma.css'
 import './styles/alma-admin.css'
 import './styles/alma-ux.css'
 import './styles/alma-tienda-v2.css'
+import './styles/alma-movil-legal.css'
 const root=createRoot(document.getElementById('root'))
 eliminarTokenHeredado()
 root.render(<p role="status" style={{padding:'2rem'}}>Cargando Alma Animal…</p>)
