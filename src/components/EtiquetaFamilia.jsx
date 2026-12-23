@@ -1,11 +1,11 @@
-import { obtenerFamilia } from '../data/formulasAlma'
+import { estiloEtiquetaFamilia } from '../utils/coloresFamilias'
 
-export default function EtiquetaFamilia({ categoria, contenidoMl, tipoProducto = 'FLORAL' }) {
-  const familia = tipoProducto === 'FLORAL' ? obtenerFamilia(categoria) : null
+export default function EtiquetaFamilia({ categoria, contenidoMl, tipoProducto = 'FLORAL', colorCategoria }) {
+  const estilo = tipoProducto === 'FLORAL' ? estiloEtiquetaFamilia(categoria,colorCategoria) : null
   const texto = categoria || 'Sin categoría'
   const volumen = tipoProducto === 'FLORAL' && contenidoMl > 0 ? ` · ${contenidoMl} ml` : ''
-  if (!familia) return <span className="aa-eyebrow">{texto}{volumen}</span>
-  return <span className="aa-family-tag" style={{'--family-bg': familia.fondo, '--family-ink': familia.texto, '--family-color': familia.color}}>
+  if (!estilo) return <span className="aa-eyebrow">{texto}{volumen}</span>
+  return <span className="aa-family-tag" style={estilo}>
     <span className="aa-family-dot" aria-hidden="true"/>{texto}{volumen}
   </span>
 }
