@@ -33,8 +33,10 @@ function Ficha({ producto }) {
     setMensaje('Producto añadido al carrito.')
   }
   const floral = producto.tipoProducto !== 'ACCESORIO'
-  const campos = floral ? [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
+  const camposBase = floral ? [['Propósito',producto.proposito],['Ingredientes',producto.ingredientes],['Modo de uso',producto.modoUso],['Advertencias',producto.advertencia]]
     : [['Material',producto.material],['Tamaño',producto.tamanio],['Color',producto.color],['Precauciones y cuidados',producto.advertencia]].filter(([,valor])=>valor?.trim())
+  const adicionales=(Array.isArray(producto.caracteristicas)?producto.caracteristicas:[]).filter(v=>v.valor?.trim()).map(v=>[v.nombre,`${v.valor}${v.unidad?' '+v.unidad:''}`])
+  const campos=[...camposBase,...adicionales]
   return <>
     <nav className="aa-breadcrumb" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/productos">Tienda</Link><span aria-hidden="true">/</span><span aria-current="page">{producto.nombre}</span></nav>
     <div className="aa-detail-grid">
@@ -46,7 +48,7 @@ function Ficha({ producto }) {
         <p className="aa-detail-feedback" role="status">{mensaje}</p><p className="aa-hero-note">Tienda en desarrollo. Los pagos reales aún no están habilitados.</p>
       </div>
     </div>
-    {(floral||campos.length>0)&&<section className="aa-detail-info" aria-label="Información del producto"><h2>{floral?'Conoce el preparado':'Características del accesorio'}</h2><div className="aa-detail-fields">{campos.map(([titulo,valor]) => <article key={titulo} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div>{floral&&<InformacionImportante/>}</section>}
+    {(floral||campos.length>0)&&<section className="aa-detail-info" aria-label="Información del producto"><h2>{floral?'Conoce el preparado':'Características del accesorio'}</h2><div className="aa-detail-fields">{campos.map(([titulo,valor],i) => <article key={`${titulo}-${i}`} className="aa-detail-field"><h3>{titulo}</h3><p>{valor?.trim() || 'Información pendiente de publicación.'}</p></article>)}</div>{floral&&<InformacionImportante/>}</section>}
     <Link className="aa-text-link" to="/productos">← Volver a la tienda</Link>
   </>
 }

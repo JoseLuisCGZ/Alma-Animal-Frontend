@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import AdminLayout from '../../components/AdminLayout'
 import { obtenerCategoriasGestion, guardarCategoria } from '../../services/categoriasService'
 import { useDatos } from './adminUtils'
+import { EditorCaracteristicas } from '../../components/CaracteristicasCatalogo'
 import '../../styles/alma-categorias-grupos.css'
 
 export const grupos = [['FLORAL','Preparados florales'],['ACCESORIOS','Accesorios'],['OTROS','Otros productos']]
 const paleta = [['Lavanda','#B5A0CE'],['Terracota','#CA9784'],['Celeste','#91B8CC'],['Dorado','#E2C477'],['Verde salvia','#9EB49A'],['Rosado','#DFA1B5'],['Coral','#E49785'],['Turquesa','#78BDB6'],['Violeta','#9575B7'],['Azul','#7394CB'],['Naranja','#E4AA71'],['Verde oliva','#A8AE72'],['Borgoña','#A36479'],['Gris','#A4A8B2'],['Beige','#D4C1A5'],['Menta','#A8D5BD'],['Rojo','#C76E73'],['Azul petróleo','#56868D'],['Lila','#D2B9E6'],['Amarillo','#E8D98A']]
-const inicial={nombre:'',orden:0,activo:true,grupo:'FLORAL',color:'',descripcion:''}
+const inicial={nombre:'',orden:0,activo:true,grupo:'FLORAL',color:'',descripcion:'',caracteristicas:[]}
 export default function AdminCategorias(){
   const {datos,error,cargando,recargar}=useDatos(obtenerCategoriasGestion)
   const [edicion,setEdicion]=useState(null),[form,setForm]=useState(inicial),[mensaje,setMensaje]=useState(''),[ocupado,setOcupado]=useState(false),[confirmarNombre,setConfirmarNombre]=useState(false)
@@ -42,6 +43,7 @@ export default function AdminCategorias(){
       <div className="aa-admin-formgrid"><label>Color personalizado<input type="color" value={colorValido?form.color:'#9EB49A'} onChange={e=>cambiar('color',e.target.value.toUpperCase())}/></label><label>Código HEX<input value={form.color} maxLength={7} placeholder="#9EB49A" pattern="#[0-9a-fA-F]{6}" onChange={e=>cambiar('color',e.target.value)}/></label></div>
       <button type="button" className="aa-admin-secondary" onClick={()=>cambiar('color','')}>Quitar color</button>
       <div className="aa-categoria-preview" style={{borderColor:colorValido?form.color:'#d4d0df',background:colorValido?`${form.color}22`:'#fff'}}><strong>{colorValido&&<span className="aa-categoria-punto" style={{background:form.color}}/>}{form.nombre||'Nueva subcategoría'}</strong><p>{form.descripcion||'Vista previa de la descripción.'}</p></div>
+      <EditorCaracteristicas valor={form.caracteristicas} onChange={v=>cambiar('caracteristicas',v)}/>
       <p className="aa-admin-note">Para desactivar una subcategoría, traslada o desactiva antes sus productos visibles. Para cambiar de grupo, traslada todos sus productos.</p>
       {confirmarNombre&&<p role="alert" className="aa-admin-note">El nombre puede afectar los borradores y las etiquetas actuales. Confirma nuevamente para guardar el cambio.</p>}
       {mensaje&&<p role="alert" className="aa-admin-error">{mensaje}</p>}

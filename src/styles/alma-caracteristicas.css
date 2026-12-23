@@ -1,0 +1,5 @@
+.aa-caracteristicas{margin:1.1rem 0;padding:1rem;border:1px solid #dcd9e6;border-radius:.65rem;background:#f8f7fb;min-width:0}
+.aa-caracteristicas h3{margin:0 0 .75rem;color:#324779;font-size:1.05rem}
+.aa-caracteristica-editor{border:1px solid #dcd9e6;border-radius:.55rem;background:#fff;padding:.8rem;margin:.7rem 0;min-width:0}
+.aa-caracteristica-acciones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.aa-caracteristicas .aa-admin-formgrid{margin-bottom:.5rem}

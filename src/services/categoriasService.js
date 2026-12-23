@@ -1,4 +1,5 @@
 import { solicitarApi } from './apiService'
+import { definicionesValidas } from '../utils/caracteristicas'
 
 export function obtenerCategoriasGestion() {
   return solicitarApi('/categorias/gestion', {autenticada:true})
@@ -15,7 +16,7 @@ function cuerpo(datos) {
   const descripcion=String(datos.descripcion??'').trim()
   if(color&&!/^#[0-9A-F]{6}$/.test(color))throw new Error('Selecciona un color hexadecimal válido.')
   if(descripcion.length>250)throw new Error('La descripción admite hasta 250 caracteres.')
-  return {...base,grupo:datos.grupo,color:color||null,descripcion:descripcion||null}
+  return {...base,grupo:datos.grupo,color:color||null,descripcion:descripcion||null,...(datos.caracteristicas===undefined?{}:{caracteristicas:definicionesValidas(datos.caracteristicas)})}
 }
 export function guardarCategoria(id, datos) {
   return solicitarApi(id==null?'/categorias':`/categorias/${encodeURIComponent(id)}`,
